@@ -22,13 +22,19 @@ export type Stock = {
     items: Record<string,number>
 };
 
+export type ShopSchedule = { days: string, time: string }
+
 export type Shop = {
-    name: string,
-    slogan: string,
-    owner: string,
-    city: string,
-    phone: string,
-    hours: { open: string, close: string },
+    name?: string,
+    slogan?: string,
+    owner?: string,
+    city?: string,
+    phone?: string,
+    hours?: { open: string, close: string },
+    notice?: string,
+    about?: string,
+    address?: string,
+    schedule?: ShopSchedule[],
     deliveryFee: number,
     freeDeliveryOver: number,
     currency: string

@@ -5,6 +5,16 @@ type CategoryNavProps = {
   categories: Category[]
 }
 
+function goToContact() {
+  const footer = document.getElementById("contact")
+  if (footer === null) return
+  const menu = document.getElementById("hamburger-menu")
+  if (menu instanceof HTMLInputElement) menu.checked = false
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  footer.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
+  footer.focus({ preventScroll: true })
+}
+
 export default function CategoryNav({ categories }: CategoryNavProps) {
   return (
     <nav className="navbar" aria-label="منوی اصلی">
@@ -25,7 +35,9 @@ export default function CategoryNav({ categories }: CategoryNavProps) {
         <li><Link to="/plp/$carouselId" params={{ carouselId: "fruits" }}>میوه و سبزی</Link></li>
         <li><Link to="/plp/$carouselId" params={{ carouselId: "dairy" }}>لبنیات</Link></li>
         <li><Link to="/plp/$carouselId" params={{ carouselId: "bakery" }}>نان تازه</Link></li>
-        <li><a href="#">تماس با ما</a></li>
+        <li>
+          <button type="button" className="nav-button" onClick={goToContact}>تماس با ما</button>
+        </li>
       </ul>
     </nav>
   )

@@ -15,14 +15,14 @@
 - A customer can switch between the light and the dark theme, and the theme stays after a reload.
 - A customer can use the browser Back and Forward buttons to move between pages.
 - A customer can see a "not found" page for a wrong address.
-- A customer can see the shop's information in the footer.
+- A customer can see the shop's information from `shop.json` in the footer (about, address, phone, working hours) and the notice in the banner, and "تماس با ما" in the menu scrolls to the footer.
 - A customer can see how much time is left for the special offers sale, and hide or show the countdown.
 - A customer can search products by name or category from the header, and the search stays after a reload.
 - A customer can open a demo checkout page from the cart, see an itemized invoice (discounts and shipping), fill in name, mobile and address, and see a confirmation with a fake order number. Nothing is sent or saved.
 - Not now: payments, login, signup.
 
 ## 2. Screens and parts
-Announcement · Header (logo, search box with suggestions, theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Search page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading skeleton · Empty / error messages.
+Announcement (the `notice` from `shop.json`) · Header (logo, brand name, slogan, search box with suggestions, theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Search page · Not found page · Cart panel (drawer) · Cart item row · Footer (brand, about, address, phone, categories, help, working hours) · Loading skeleton · Empty / error messages.
 
 ## 3. Routes
 All routes are in `src/App.tsx`. We use TanStack Router with hash history, so the app works on a static host without server settings.
@@ -51,17 +51,22 @@ The search route has `validateSearch` too: it turns `?q` into text with `toSearc
 App (routes only)
 └─ Layout
     ├─ Header
-    │   ├─ Announcement
+    │   ├─ Announcement (`notice`)
+    │   ├─ logo and brand title (`BRAND_NAME` from `src/brand.ts`, and the `slogan` from `shop.json` under it)
     │   ├─ SearchBox (the search form and its suggestions list; on desktop in the header row, on mobile a full-width row under it)
     │   ├─ ThemeToggle (between the search bar and the cart button)
     │   ├─ "تسویه‌حساب" link to `/checkout`, next to the cart button (from `48rem` up, always shown, even with an empty cart; hidden on mobile because the drawer has the same button)
-    │   └─ CategoryNav
+    │   └─ CategoryNav (the menu; "تماس با ما" is a button that scrolls to the footer)
     ├─ main
     │   └─ Outlet (the current page, see below)
     ├─ CartPanel
     │   └─ CartItemRow
-    └─ Footer
+    └─ Footer (`id="contact"`: brand, about, address, phone; categories; help; working hours; copyright)
 ```
+`Layout` passes `shop` (or `null` while loading) to `Header` and `Footer`. The brand name is not data: it is the constant `BRAND_NAME` ("تازه‌چین") in `src/brand.ts`, used in the header title, the logo title, the footer heading, the copyright and `document.title` (`تازه‌چین · N 🛒`). The `name` and `copyright` fields of `shop.json` are not used.
+Optional fields: every text field of `shop.json` that we show (`notice`, `slogan`, `about`, `address`, `phone`, `schedule` or `hours`) is optional. A missing field or an empty string (checked with `hasText`) is not shown, and a footer column with nothing in it is not rendered (the working hours column; the first column always has the brand heading). `owner` and `city` are not shown.
+Footer details: the phone is a `tel:` link (`telHref`: Persian and Arabic digits become Latin, everything but digits and a leading `+` is removed) and is shown left-to-right in `<bdi dir="ltr">`. The working hours come from `schedule` as lines "days: time" (`scheduleLines`, for example "شنبه تا پنجشنبه: ۸ تا ۲۲"); without a schedule they come from `hours` as "هر روز: open تا close". The help items ("شیوه ارسال", "بازگشت کالا", "پرسش‌های پرتکرار") are plain text, not links, because their links would break the hash router.
+Contact link: "تماس با ما" is a `<button>` styled like the menu links (not `href="#..."`, because of the hash router). It closes the mobile menu, calls `scrollIntoView` on the footer (smooth only without `prefers-reduced-motion: reduce`) and moves the focus to the footer (`tabIndex={-1}`, `aria-label="تماس و اطلاعات فروشگاه"`) with `preventScroll`.
 Pages (each one is a file in `src/components/pages/`):
 ```
 HomePage (#/)
@@ -182,7 +187,7 @@ The base address comes from `VITE_API_URL` (`/api` in dev, `../../api` in produc
 - `categories.json` → `Category[]`
 - `products.json` → `Product[]`
 - `offers.json` → `Offer[]`
-- `shop.json` → `Shop`
+- `shop.json` → `Shop` (only `deliveryFee`, `freeDeliveryOver` and `currency` are required; the text fields are optional, and bad `schedule` entries are removed with `isShopSchedule`)
 - `stock.json` → `Stock` (`items[productId]` is how many are left; `stockLeft(stock, id)` in `catalog/cardInfo.ts` reads it, and `0` means out of stock)
 - `home.json` → the carousels of the home page (`Carousel[]`)
 
@@ -193,7 +198,7 @@ The store lives as long as the app, so there is no cleanup: a response always go
 
 ## 9. States of each screen
 Every page checks `state.status` first, and shows `CatalogMessage` if the status is not `success`:
-- loading: `CatalogSkeleton`, grey boxes with the same CSS classes and sizes as the real content (categories and carousels on the home page, the grid on the PLP, the product box on the product page), so nothing moves when the data comes (less layout shift, CLS). A hidden "در حال بارگذاری..." text with `role="status"` is for screen readers. The footer categories list has a `min-height`, so the footer does not grow when the categories come.
+- loading: `CatalogSkeleton`, grey boxes with the same CSS classes and sizes as the real content (categories and carousels on the home page, the grid on the PLP, the product box on the product page), so nothing moves when the data comes (less layout shift, CLS). A hidden "در حال بارگذاری..." text with `role="status"` is for screen readers. The footer categories list has a `min-height`, so the footer does not grow when the categories come. The banner text and the header slogan have a reserved one-line height (`min-block-size: 1.5em`), so the header does not change height when they come, and while loading the footer columns for the shop info and the working hours have a reserved `min-block-size` (`footer-loading`).
 - success: the page (hero, categories, carousels, product cards, the PLP grid, or the product page)
 - empty: a message "محصولی یافت نشد."
 - error: a "بارگذاری اطلاعات ممکن نشد." message with the reason, and a "تلاش دوباره" (Retry) button
@@ -222,12 +227,13 @@ A cart saved before can have more than the stock now. When the catalog loads, `L
 If a carousel has only one product, that card gets only `first-<id>`, not `last-<id>` (the first one wins).
 
 ## 10. Folders
-Imports only go down: main → App → pages → components → hooks → checkout → logic / data → types.
+Imports only go down: main → App → pages → components → hooks → checkout → logic / data → types, brand.
 - `src/types.ts` — types: the models, imports nothing
+- `src/brand.ts` — front-end constants: `BRAND_NAME`; imports nothing
 - `src/api/` — data: reads the JSON files (`getData`), turns the result into a LoadState (`loadShopState`) and checks the data with guards (`guards`, `shopGuards`)
 - `src/storage/` — data: saves and reads the cart items in localStorage
 - `src/cart/` — logic: pure functions that return a new cart (`addToCart` with a stock limit, `decreaseItem`, `fitCartToStock`), the checks `cartQty` and `canAdd`, and `cartCount`
-- `src/catalog/` — logic: filters products, final price, card info (with `stockLeft`), `carouselProducts`, `findProduct`, `sortProducts` / `toSortOption`, `searchProducts` / `normalizeText` / `toSearchQuery`, and `toLatinDigits` (`digits.ts`, used by the search and the checkout)
+- `src/catalog/` — logic: filters products, final price, card info (with `stockLeft`), `carouselProducts`, `findProduct`, `sortProducts` / `toSortOption`, `searchProducts` / `normalizeText` / `toSearchQuery`, `toLatinDigits` (`digits.ts`, used by the search, the checkout and the phone link), and `hasText` / `telHref` / `scheduleLines` (`shopInfo.ts`, the shop texts for the header and the footer)
 - `src/checkout/` — logic: `invoice.ts` (`invoiceLines`, `linesTotal`, `linesSavings`, `shippingFee`, `buildInvoice`), `validateCheckout.ts` (`validateCheckout`, `normalizeMobile`) and `orderNumber.ts` (`makeOrderNumber`). Pure functions, no React, no storage, no fetch; they use `catalog` (`finalPrice`, `toLatinDigits`) and `types`
 - `src/hooks/` — Zustand stores, `useCatalog` and small DOM hooks: `useCatalog` (load state and retry, from the `useCatalogStore` store in the same file), `useCartStore` and `useThemeStore` (Zustand stores), and `useFocusTrap` (keeps the focus inside the cart drawer). The stores use `storage`, `cart`, and `useCatalog` uses `api`
 - `src/components/` — ui: React components, `Layout` and the small parts
@@ -245,4 +251,5 @@ Imports only go down: main → App → pages → components → hooks → checko
 ## 12. Known limits
 - After an error the catalog is not loaded again by itself when you go to another page: you have to press Retry (or refresh).
 - The skeleton uses fixed counts (7 categories, 2 home carousels, 6 cards) and the footer list `min-height` fits 7 categories. If the data gets more items, a small layout shift can come back.
-- A few placeholder links (`href="#"`: "تماس با ما" in the menu and the help links in the footer) go to the home page, because of the hash routing.
+- The help items in the footer are plain text for now; they have no pages yet.
+- If a shop text field is missing after loading, its reserved space is removed, so the footer can get a little shorter at that moment.

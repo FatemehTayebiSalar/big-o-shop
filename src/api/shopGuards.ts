@@ -1,17 +1,33 @@
-import type { CartItem, Shop} from "../types";
+import type { CartItem, Shop, ShopSchedule} from "../types";
 import { isRecord } from "./guards";
+
+function isOptionalString(x: unknown): boolean {
+    return x === undefined || typeof x === 'string';
+}
+
+function isHours(x: unknown): boolean {
+    return x === undefined || (isRecord(x) && typeof x.open === 'string' && typeof x.close === 'string');
+}
+
+export function isShopSchedule(x: unknown): x is ShopSchedule {
+    return isRecord(x) && typeof x.days === 'string' && typeof x.time === 'string';
+}
 
 // Check if the input is a correct form of a shop or not
 export function isShop(x: unknown): x is Shop {
     return (
         isRecord(x) &&
-        typeof x.name === 'string' &&
-        typeof x.slogan === 'string' && 
-        typeof x.owner === 'string' && 
-        typeof x.city === 'string' && 
-        typeof x.phone === 'string' &&
-        (isRecord(x.hours) && typeof x.hours.open === 'string' && typeof x.hours.close === 'string') &&
-        typeof x.deliveryFee === 'number' && 
+        isOptionalString(x.name) &&
+        isOptionalString(x.slogan) &&
+        isOptionalString(x.owner) &&
+        isOptionalString(x.city) &&
+        isOptionalString(x.phone) &&
+        isOptionalString(x.notice) &&
+        isOptionalString(x.about) &&
+        isOptionalString(x.address) &&
+        isHours(x.hours) &&
+        (x.schedule === undefined || Array.isArray(x.schedule)) &&
+        typeof x.deliveryFee === 'number' &&
         typeof x.freeDeliveryOver === 'number' &&
         typeof x.currency === 'string'
     )

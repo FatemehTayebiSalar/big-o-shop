@@ -1,4 +1,4 @@
-# big-o
+# تازه‌چین (big-o)
 
 ![CI](https://github.com/FatemehTayebiSalar/big-o-shop/actions/workflows/deploy.yml/badge.svg)
 

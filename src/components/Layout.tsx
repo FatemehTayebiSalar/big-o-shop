@@ -1,5 +1,6 @@
 import { Outlet } from "@tanstack/react-router"
 import { useEffect } from "react"
+import { BRAND_NAME } from "../brand"
 import { cartCount } from "../cart/cartTotal"
 import { stockLeft } from "../catalog/cardInfo"
 import { useCartPanelStore } from "../hooks/useCartPanelStore"
@@ -26,11 +27,11 @@ export default function Layout() {
   }, [state, fitToStock])
 
   const categories = state.status === "success" ? state.data.categories : []
-  const shopName = state.status === "success" ? state.data.shop.name : "سوپر مارکت نمونه"
+  const shop = state.status === "success" ? state.data.shop : null
 
   useEffect(() => {
-    document.title = `${shopName} · ${count.toLocaleString("fa-IR")} 🛒`
-  }, [shopName, count])
+    document.title = `${BRAND_NAME} · ${count.toLocaleString("fa-IR")} 🛒`
+  }, [count])
 
   return (
     <div className="app" data-theme={theme}>
@@ -44,12 +45,12 @@ export default function Layout() {
       >
         پرش به محتوای اصلی
       </a>
-      <Header categories={categories} onCartClick={openPanel} />
+      <Header categories={categories} shop={shop} onCartClick={openPanel} />
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
       <CartPanel open={cartOpen} onClose={closePanel} />
-      <Footer categories={categories} />
+      <Footer categories={categories} shop={shop} />
     </div>
   )
 }

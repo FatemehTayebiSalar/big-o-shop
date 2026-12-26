@@ -105,10 +105,8 @@ header {
 
 .announcement p {
   margin: 0;
-}
-
-.announcement img {
-  width: 16px;
+  line-height: 1.5;
+  min-block-size: 1.5em;
 }
 
 .header-row {
@@ -139,6 +137,8 @@ header {
   color: var(--color-text-muted);
   font-size: 0.75rem;
   margin: 0;
+  line-height: 1.5;
+  min-block-size: 1.5em;
 }
 
 .cart {
@@ -173,13 +173,24 @@ header {
   padding: 0;
 }
 
-.navbar a {
+.navbar a,
+.navbar .nav-button {
   display: block;
   padding-inline: 1rem;
   padding-block: 0.75rem;
   color: var(--color-text);
   text-decoration: none;
   border-block-start: 1px solid var(--color-border);
+}
+
+.navbar .nav-button {
+  inline-size: 100%;
+  border-inline: none;
+  border-block-end: none;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
 .all-categories > a {
@@ -990,6 +1001,24 @@ footer nav ul {
   min-height: 13rem;
 }
 
+footer li {
+  font-size: 0.75rem;
+  color: var(--color-text-footer);
+}
+
+.guide li,
+.info li {
+  padding-block: 6px;
+}
+
+.footer-loading .address-section {
+  min-block-size: 9rem;
+}
+
+.footer-loading .info {
+  min-block-size: 5rem;
+}
+
 .footer-bottom {
   border-block-start: 1px solid rgb(208, 208, 202);
   display: flex;
@@ -1040,7 +1069,8 @@ footer nav ul {
     display: flex;
   }
 
-  .navbar a {
+  .navbar a,
+  .navbar .nav-button {
     border-block-start: none;
   }
 

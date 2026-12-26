@@ -8,6 +8,7 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 
 ## Folders and import rules
 - `src/types.ts` — only types
+- `src/brand.ts` — front-end constants such as the brand name; imports nothing
 - `src/api/` — the only place that calls fetch
 - `src/storage/` — the only place that reads or writes localStorage
 - `src/cart/` — pure functions for the cart; no React, no localStorage
@@ -17,7 +18,7 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 - `src/components/` — React UI; read the stores directly; never call fetch
 - `src/components/pages/` — one file per route; at most 70 lines each
 - `src/App.tsx` — only the routes
-- Imports only go down: main → App → pages → components → hooks → checkout → cart, catalog, api, storage → types
+- Imports only go down: main → App → pages → components → hooks → checkout → cart, catalog, api, storage → types, brand
 
 
 ## Never
