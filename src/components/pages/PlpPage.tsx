@@ -12,7 +12,7 @@ export default function PlpPage() {
   const { sort } = useSearch({ from: "/plp/$carouselId" })
   const { state, retry } = useCatalog()
   if (state.status !== "success") {
-    return <CatalogMessage state={state} onRetry={retry} />
+    return <CatalogMessage state={state} variant="list" onRetry={retry} />
   }
   const catalog = state.data
   const products = carouselProducts(catalog, carouselId)

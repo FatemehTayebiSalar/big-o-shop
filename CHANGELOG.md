@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.1] - 2026-12-26
+
+### Added
+- Favicon and dark color-scheme
+
+### Changed
+- Loading skeleton and reserved space reduce layout shift
+
+### Fixed
+- The catalog is fetched once and shared by all pages, and Retry now also fills the menu and footer
+
 ## [1.0.0] - 2026-11-26
 
 First release: Docker setup, CI pipeline and Vercel deployment.

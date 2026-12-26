@@ -1,15 +1,17 @@
-import type { Catalog, LoadState } from "../types"
+import type { Catalog, LoadState, SkeletonVariant } from "../types"
+import CatalogSkeleton from "./CatalogSkeleton"
 
 type CatalogMessageProps = {
   state: LoadState<Catalog>
+  variant: SkeletonVariant
   onRetry: () => void
 }
 
 // Shows a message for the states where there is no catalog to display yet
-export default function CatalogMessage({ state, onRetry }: CatalogMessageProps) {
+export default function CatalogMessage({ state, variant, onRetry }: CatalogMessageProps) {
   switch (state.status) {
     case "loading":
-      return <p className="msg load-msg">در حال بارگذاری...</p>
+      return <CatalogSkeleton variant={variant} />
     case "error":
       return (
         <div className="msg error-msg" role="alert">

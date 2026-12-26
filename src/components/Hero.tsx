@@ -10,7 +10,7 @@ export default function Hero() {
                 <p>مستقیم از باغ های اطراف شهر، تا دو ساعت بعد دم در خانه شما.</p>
                 <div className="first-banner-link">
                 <Link to="/plp/$carouselId" params={{ carouselId: "fruits" }}>خرید میوه و سبزی</Link>
-                <img src={ firstBannerImg } alt=""/>
+                <img src={ firstBannerImg } alt="" width="120" height="120"/>
                 </div>
 
 
@@ -19,7 +19,7 @@ export default function Hero() {
                     <h2>۲۰٪ تخفیف لبنیات</h2>
                     <p>فقط تا پایان هفته</p>
                     <div className="second-banner-link">
-                        <img src={ secondBannerImg } alt=""/>
+                        <img src={ secondBannerImg } alt="" width="120" height="120"/>
                         <Link to="/plp/$carouselId" params={{ carouselId: "dairy" }}>دیدن محصولات</Link>
                     </div>
 
