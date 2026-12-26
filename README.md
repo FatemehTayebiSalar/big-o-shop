@@ -6,6 +6,8 @@ A Persian (right-to-left) grocery shop built with React, TypeScript and Vite.
 
 **Live site:** https://big-o-shop.vercel.app
 
+**Font:** [Vazirmatn](https://github.com/rastikerdar/vazirmatn), self-hosted in `public/fonts/`, under the SIL Open Font License 1.1 (see `public/fonts/OFL.txt`).
+
 <img src="docs/mobile.png" alt="Mobile view of the shop" width="320">
 
 ## Run locally
