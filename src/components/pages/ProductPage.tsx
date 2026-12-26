@@ -12,7 +12,7 @@ export default function ProductPage() {
   const { state, retry } = useCatalog()
   const add = useCartStore((s) => s.add)
   if (state.status !== "success") {
-    return <CatalogMessage state={state} onRetry={retry} />
+    return <CatalogMessage state={state} variant="product" onRetry={retry} />
   }
   const catalog = state.data
   const product = findProduct(catalog.products, productId)

@@ -15,7 +15,13 @@ const HOME_LIMIT = 6
 export default function HomePage() {
   const { state, retry } = useCatalog()
   if (state.status !== "success") {
-    return <CatalogMessage state={state} onRetry={retry} />
+    return (
+      <>
+        <Hero />
+        <CatalogMessage state={state} variant="home" onRetry={retry} />
+        <Ads />
+      </>
+    )
   }
   const catalog = state.data
 

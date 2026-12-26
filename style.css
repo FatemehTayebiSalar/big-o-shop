@@ -349,7 +349,8 @@ main {
   grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
 }
 
-.category-item a{
+.category-item a,
+.category-item .skeleton-tile {
   text-decoration: none;
   display: flex;
   flex-direction: column;
@@ -944,6 +945,10 @@ footer ul {
   padding: 0;
 }
 
+footer nav ul {
+  min-height: 13rem;
+}
+
 .footer-bottom {
   border-block-start: 1px solid rgb(208, 208, 202);
   display: flex;
@@ -1236,5 +1241,54 @@ body:has(.cart-panel) {
 
 .product-card h3 a:hover {
   text-decoration: underline;
+}
+
+.skeleton-box,
+.skeleton-text {
+  background-color: var(--color-border);
+}
+
+.skeleton-text {
+  color: transparent;
+  border-radius: 0.25rem;
+  width: 60%;
+}
+
+span.skeleton-text {
+  display: inline-block;
+  width: 4rem;
+}
+
+.carousel-title .skeleton-text {
+  width: 8rem;
+}
+
+.skeleton-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.skeleton-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 30%;
+}
+
+.skeleton-card:hover,
+.skeleton-card:focus-within {
+  transform: none;
+  box-shadow: none;
+}
+
+@keyframes skeleton-pulse {
+  to { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-box,
+  .skeleton-text {
+    animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+  }
 }
 
