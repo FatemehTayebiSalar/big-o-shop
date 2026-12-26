@@ -1438,3 +1438,147 @@ span.skeleton-text {
   background-color: transparent;
 }
 
+.cart-checkout {
+  display: block;
+  margin-block-start: 0.75rem;
+  min-block-size: 44px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.checkout {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.checkout h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.checkout-thanks {
+  margin: 0;
+}
+
+.demo-note {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-inline-start: 4px solid var(--color-primary);
+  border-radius: 0.5rem;
+  background-color: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+.invoice-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+}
+
+.invoice {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.invoice caption {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  font-weight: bold;
+}
+
+.invoice th,
+.invoice td {
+  padding: 0.5rem 1rem;
+  border-block-start: 1px solid var(--color-border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.invoice thead th,
+.invoice tfoot th {
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+
+.invoice tbody th {
+  font-weight: normal;
+}
+
+.invoice-payable th,
+.invoice-payable td {
+  color: var(--color-text);
+  font-weight: bold;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
+}
+
+.checkout-form h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.checkout-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.checkout-field label {
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+
+.checkout-field input,
+.checkout-field textarea {
+  min-block-size: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background-color: var(--color-page-bg);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.checkout-field textarea {
+  min-block-size: 6rem;
+  resize: vertical;
+}
+
+.checkout-field [aria-invalid="true"] {
+  border-color: var(--color-sale);
+}
+
+.checkout-error {
+  margin: 0;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 3px solid var(--color-sale);
+  color: var(--color-text);
+  font-size: 0.8rem;
+}
+
+.checkout-submit {
+  justify-self: start;
+  min-block-size: 44px;
+  padding-inline: 2rem;
+}
+
+@media (max-width: 47.99rem) {
+  .checkout-submit {
+    justify-self: stretch;
+  }
+}
+

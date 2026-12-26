@@ -72,4 +72,29 @@ export type SortOption = "default" | "price"
 
 export type SkeletonVariant = "home" | "list" | "product"
 
+export type InvoiceLine = {
+  id: number
+  name: string
+  qty: number
+  unitPrice: number
+  percent: number
+  finalUnitPrice: number
+  lineTotal: number
+}
+
+export type Invoice = {
+  lines: InvoiceLine[]
+  subtotal: number
+  discount: number
+  itemsTotal: number
+  shipping: number
+  payable: number
+}
+
+export type CheckoutField = "name" | "mobile" | "address"
+
+export type CheckoutValues = Record<CheckoutField, string>
+
+export type CheckoutErrors = Partial<Record<CheckoutField, string>>
+
 export type CartProduct = Pick<Product, "id" | "name" | "price">

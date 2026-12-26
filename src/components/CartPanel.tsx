@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router"
 import { useRef } from "react"
 import { canAdd } from "../cart/cartItems"
 import { stockLeft } from "../catalog/cardInfo"
+import { cartTotal } from "../checkout/invoice"
 import { useCartStore } from "../hooks/useCartStore"
 import { useCatalog } from "../hooks/useCatalog"
 import { useFocusTrap } from "../hooks/useFocusTrap"
@@ -19,7 +21,7 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
   const panelRef = useRef<HTMLElement>(null)
   useFocusTrap(panelRef, open)
   if (!open) return null
-  const total = items.reduce((sum, item) => sum + item.qty * item.price, 0)
+  const total = state.status === "success" ? cartTotal(items, state.data.offeredProducts) : null
   const limitOf = (id: number) => state.status === "success" ? stockLeft(state.data.stock, id) : 0
   return (
     <>
@@ -59,8 +61,11 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
             </ul>
           )}
           <p className="cart-total" aria-live="polite" hidden={items.length === 0}>
-            جمع کل : {total.toLocaleString("fa-IR")} تومان
+            جمع کل : {total === null ? "در حال محاسبه..." : `${total.toLocaleString("fa-IR")} تومان`}
           </p>
+          {items.length > 0 && (
+            <Link className="add-button cart-checkout" to="/checkout" onClick={onClose}>تسویه‌حساب</Link>
+          )}
         </div>
       </aside>
     </>

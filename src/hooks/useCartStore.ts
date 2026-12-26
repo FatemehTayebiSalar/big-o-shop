@@ -8,6 +8,7 @@ type CartState = {
   add: (product: CartProduct, limit: number) => void
   remove: (id: number) => void
   fitToStock: (limitOf: (id: number) => number) => void
+  clear: () => void
 }
 
 export const useCartStore = create<CartState>()((set) => ({
@@ -15,6 +16,7 @@ export const useCartStore = create<CartState>()((set) => ({
   add: (product, limit) => set((s) => ({ items: addToCart(s.items, product, limit) })),
   remove: (id) => set((s) => ({ items: decreaseItem(s.items, id) })),
   fitToStock: (limitOf) => set((s) => ({ items: fitCartToStock(s.items, limitOf) })),
+  clear: () => set({ items: [] }),
 }))
 
 useCartStore.subscribe((state) => saveCart(state.items))

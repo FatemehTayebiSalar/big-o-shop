@@ -1,12 +1,11 @@
 import type { Category, Product } from "../types"
+import { toLatinDigits } from "./digits"
 
 export function normalizeText(text: string): string {
-  return text
+  return toLatinDigits(text)
     .replace(/\u200c/g, " ")
     .replace(/\u064a/g, "\u06cc")
     .replace(/\u0643/g, "\u06a9")
-    .replace(/[\u06f0-\u06f9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .toLowerCase()
     .replace(/\s+/g, " ")
     .trim()
