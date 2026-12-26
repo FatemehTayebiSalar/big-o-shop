@@ -49,7 +49,11 @@ export default function InvoiceTable({ invoice }: InvoiceTableProps) {
           </tr>
           <tr>
             <th scope="row">تخفیف</th>
-            <td className="invoice-amount">{invoice.discount === 0 ? "—" : `− ${toman(invoice.discount)}`}</td>
+            <td className="invoice-amount">
+              {invoice.discount === 0 ? "—" : (
+                <><bdi dir="ltr">−{invoice.discount.toLocaleString("fa-IR")}</bdi> تومان</>
+              )}
+            </td>
           </tr>
           <tr>
             <th scope="row">هزینه ارسال</th>
