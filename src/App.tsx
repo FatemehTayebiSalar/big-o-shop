@@ -11,6 +11,8 @@ import HomePage from "./components/pages/HomePage"
 import NotFound from "./components/pages/NotFound"
 import PlpPage from "./components/pages/PlpPage"
 import ProductPage from "./components/pages/ProductPage"
+import SearchPage from "./components/pages/SearchPage"
+import { toSearchQuery } from "./catalog/searchProducts"
 import { toSortOption } from "./catalog/sortProducts"
 import type { SortOption } from "./types"
 
@@ -18,6 +20,8 @@ import type { SortOption } from "./types"
 type PlpSearchInput = { sort?: unknown } & SearchSchemaInput
 // What the page gets after validateSearch: always a valid sort
 type PlpSearch = { sort: SortOption }
+type SearchPageInput = { q?: unknown } & SearchSchemaInput
+type SearchPageSearch = { q: string }
 
 const rootRoute = createRootRoute({ component: Layout, notFoundComponent: NotFound })
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomePage })
@@ -33,8 +37,14 @@ const productRoute = createRoute({
   path: "/product/$productId",
   component: ProductPage,
 })
+const searchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/search",
+  validateSearch: (search: SearchPageInput): SearchPageSearch => ({ q: toSearchQuery(search.q) }),
+  component: SearchPage,
+})
 
-const routeTree = rootRoute.addChildren([homeRoute, plpRoute, productRoute])
+const routeTree = rootRoute.addChildren([homeRoute, plpRoute, productRoute, searchRoute])
 const router = createRouter({ routeTree, history: createHashHistory() })
 
 declare module "@tanstack/react-router" {

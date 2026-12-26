@@ -17,10 +17,11 @@
 - A customer can see a "not found" page for a wrong address.
 - A customer can see the shop's information in the footer.
 - A customer can see how much time is left for the special offers sale, and hide or show the countdown.
+- A customer can search products by name or category from the header, and the search stays after a reload.
 - Not now: payments, login, signup, checkout form.
 
 ## 2. Screens and parts
-Announcement · Header (logo, search (static), theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading skeleton · Empty / error messages.
+Announcement · Header (logo, search form, theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Search page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading skeleton · Empty / error messages.
 
 ## 3. Routes
 All routes are in `src/App.tsx`. We use TanStack Router with hash history, so the app works on a static host without server settings.
@@ -30,6 +31,7 @@ All routes are in `src/App.tsx`. We use TanStack Router with hash history, so th
 | `#/` | `HomePage` | `useCatalog` (carousels from `home.json`) |
 | `#/plp/$carouselId?sort=default\|price` | `PlpPage` | `useCatalog` + `carouselProducts` + `sortProducts` (`carouselId` is a carousel id or a category slug like `dairy`; `sort` is optional) |
 | `#/product/$productId` | `ProductPage` | `useCatalog` + `findProduct(products, productId)` |
+| `#/search?q=<text>` | `SearchPage` | `useCatalog` + `searchProducts(products, categories, q)` (`q` is optional) |
 | any other address | `NotFound` | no data (`notFoundComponent` of the root route) |
 
 Why the routes are in `App.tsx`: the routes are the map of the whole app, so one file shows all pages at one glance. The pages do not import `App.tsx` (that would be a circular import), so a page reads its param with `useParams({ from: "/plp/$carouselId" })`.
@@ -38,6 +40,8 @@ The active `Link` gets `aria-current="page"` by itself, we use it to style the s
 The old `#slug` anchors do not work with hash routing, so we use `Link` or scroll buttons instead.
 The PLP route has `validateSearch`: it turns `?sort` into `"default"` or `"price"` with `toSortOption` (any other value becomes `"default"`), and `PlpPage` reads it with `useSearch` and orders the cards with the pure function `sortProducts` (cheapest final price first). The sort lives in the URL, so Refresh and Back keep it.
 `ProductPage` reads its param with `useParams({ from: "/product/$productId" })`. The param is text, so `findProduct` turns it into a number and returns `null` if it is not a valid id.
+The search route has `validateSearch` too: it turns `?q` into text with `toSearchQuery` (a number like `?q=123` becomes `"123"`, anything else that is not text becomes `""`). The search form in `Header` stops the normal submit and goes to `/search` with `navigate`, and `SearchPage` reads `q` with `useSearch`. The query lives in the URL, so Refresh and Back keep it.
+`searchProducts` is a pure function. It normalizes the query and the names with `normalizeText` (trim, lowercase, Arabic ي/ك to Persian ی/ک, Persian and Arabic digits to Latin digits, the half-space to a normal space, repeated spaces to one), and splits the texts into words. It keeps a product when every word of the query is the start of a word in the product name (`سیب` finds `سیب قرمز دماوند`), or is a whole word of its category name (`لبنیات` finds every dairy product, but `شیر` does not find the bread of `نان و شیرینی`). An empty query gives an empty list.
 
 ## 4. Component tree
 `App` only has the routes. `Layout` is the shell of every page.
@@ -79,10 +83,16 @@ ProductPage (#/product/$productId)
 ├─ "محصول پیدا نشد" message (the id is wrong)
 └─ link to home
 
+SearchPage (#/search?q=<text>)
+├─ title with the query and the result count, and a "بازگشت" link
+├─ ProductCard (many, in a grid)
+├─ "empty query" message (q is empty)
+└─ "no result" message (nothing matches)
+
 NotFound (any other address)
 └─ message and a link to home
 ```
-`HomePage`, `PlpPage` and `ProductPage` show `CatalogMessage` (loading, empty or error) when the data is not ready. Each page passes a `variant` (`home`, `list` or `product`), and while loading `CatalogMessage` shows `CatalogSkeleton` with that variant. `HomePage` also shows the static `Hero` and `Ads` while the data is not ready, so they do not move when the data comes.
+`HomePage`, `PlpPage`, `ProductPage` and `SearchPage` show `CatalogMessage` (loading, empty or error) when the data is not ready. Each page passes a `variant` (`home`, `list` or `product`; `SearchPage` uses `list`), and while loading `CatalogMessage` shows `CatalogSkeleton` with that variant. `HomePage` also shows the static `Hero` and `Ads` while the data is not ready, so they do not move when the data comes.
 Data goes down with props. Events go up with callback props (`onClose`, `onCartClick`, `onRetry`...).
 `Layout`, `Header`, `ProductCard`, `ProductPage`, `CartPanel` and `ThemeToggle` read the stores directly. `CartPanel` reads `add` and `remove` and passes them to `CartItemRow` as `onAdd` and `onRemove` props.
 
@@ -105,6 +115,7 @@ Zustand is used for what many components need. The Router keeps the current page
 | `requested` (a load was started) | `useCatalogStore` | `load` sets it to `true`, `retry` sets it back to `false` before it loads again | memory |
 | current page | the Router | `Link`, Back / Forward buttons | URL (hash) |
 | `sort` (PLP order) | the Router (search param) | the links in `SortLinks`, Back / Forward buttons | URL (`?sort=price`) |
+| `q` (search text) | the Router (search param) | the search form in `Header` (`navigate`), Back / Forward buttons | URL (`#/search?q=...`) |
 | `cartOpen` | `Layout` | `Header` opens it, `CartPanel` closes it | memory |
 | `open` (countdown shown) | `SaleBox` | the show/hide button in `SaleBox` | memory |
 | `left` (seconds left) | `SaleCountdown` | the interval in its effect, one less every second | memory (starts again from 10 minutes on every mount) |
@@ -134,7 +145,7 @@ Also types for the page: CardInfo (offer label, percent, final price and inStock
 - Server: Product, Category, Stock, Offer, Shop, Carousel
 - Client state: the `Catalog` and the load status (in `state` of `useCatalogStore`, shared by every `useCatalog` call), the cart items (in `useCartStore`), the theme (in `useThemeStore`) and the cart panel open flag (in `Layout`).
 - localStorage: cart items (id, name, price, qty) only (key `big-o-cart`), and the theme (key `big-o-theme`)
-- URL: the current page (`#/`, `#/plp/<id>` or `#/product/<id>`) and the PLP sort (`?sort=price`), so Refresh and Back / Forward work.
+- URL: the current page (`#/`, `#/plp/<id>`, `#/product/<id>` or `#/search`), the PLP sort (`?sort=price`) and the search text (`?q=...`), so Refresh and Back / Forward work.
 
 ## 8. API (what we fetch, and when)
 All files are fetched together with `Promise.all` once, when the first component that uses `useCatalog` mounts (its effect calls `load`, and `load` calls `loadShopState`). The app only reads, it never writes.
@@ -160,6 +171,7 @@ Every page checks `state.status` first, and shows `CatalogMessage` if the status
 
 `PlpPage` has one more case. `carouselProducts` returns `null` when the carousel id and the category slug do not exist (`#/plp/nothing`), and an empty list `[]` when it exists but has no products. `null` shows "این فهرست پیدا نشد." with a link to home, `[]` shows "محصولی در این فهرست نیست.". On `HomePage`, `null` becomes `[]` (an empty grid), not a crash.
 `ProductPage` has one more case. `findProduct` returns `null` when the id in the URL is not a number or no product has it (`#/product/abc`), and the page shows "محصول پیدا نشد" with a link home.
+`SearchPage` has two more cases. When `q` is empty (or only spaces), it shows "برای جست‌وجو، نام یک محصول یا دسته را بنویسید." with a link home. When nothing matches, it shows "محصولی با این عبارت پیدا نشد. عبارت دیگری را امتحان کنید.".
 A wrong address (`#/nowhere`) shows `NotFound`.
 
 The cart panel shows a message when the cart is empty. Every product card has a `key`.
@@ -171,10 +183,10 @@ Imports only go down: main → App → pages → components → hooks → logic 
 - `src/api/` — data: reads the JSON files (`getData`), turns the result into a LoadState (`loadShopState`) and checks the data with guards (`guards`, `shopGuards`)
 - `src/storage/` — data: saves and reads the cart items in localStorage
 - `src/cart/` — logic: pure functions that return a new cart (`addToCart`, `decreaseItem`) and `cartCount`
-- `src/catalog/` — logic: filters products, final price, card info, `carouselProducts`, `findProduct` and `sortProducts` / `toSortOption`
+- `src/catalog/` — logic: filters products, final price, card info, `carouselProducts`, `findProduct`, `sortProducts` / `toSortOption` and `searchProducts` / `normalizeText` / `toSearchQuery`
 - `src/hooks/` — `useCatalog` (load state and retry, from the `useCatalogStore` store in the same file), `useCartStore` and `useThemeStore` (Zustand stores). The stores use `storage`, `cart`, and `useCatalog` uses `api`
 - `src/components/` — ui: React components, `Layout` and the small parts
-- `src/components/pages/` — one file for each route: `HomePage`, `PlpPage`, `ProductPage`, `NotFound` (each at most 70 lines)
+- `src/components/pages/` — one file for each route: `HomePage`, `PlpPage`, `ProductPage`, `SearchPage`, `NotFound` (each at most 70 lines)
 - `src/App.tsx` — only the routes
 - `src/main.tsx` — mounts `App`
 
