@@ -20,7 +20,7 @@
 - Not now: payments, login, signup, checkout form.
 
 ## 2. Screens and parts
-Announcement · Header (logo, search (static), theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading / empty / error messages.
+Announcement · Header (logo, search (static), theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading skeleton · Empty / error messages.
 
 ## 3. Routes
 All routes are in `src/App.tsx`. We use TanStack Router with hash history, so the app works on a static host without server settings.
@@ -82,7 +82,7 @@ ProductPage (#/product/$productId)
 NotFound (any other address)
 └─ message and a link to home
 ```
-`HomePage`, `PlpPage` and `ProductPage` show `CatalogMessage` (loading, empty or error) when the data is not ready.
+`HomePage`, `PlpPage` and `ProductPage` show `CatalogMessage` (loading, empty or error) when the data is not ready. Each page passes a `variant` (`home`, `list` or `product`), and while loading `CatalogMessage` shows `CatalogSkeleton` with that variant. `HomePage` also shows the static `Hero` and `Ads` while the data is not ready, so they do not move when the data comes.
 Data goes down with props. Events go up with callback props (`onClose`, `onCartClick`, `onRetry`...).
 `Layout`, `Header`, `ProductCard`, `ProductPage`, `CartPanel` and `ThemeToggle` read the stores directly. `CartPanel` reads `add` and `remove` and passes them to `CartItemRow` as `onAdd` and `onRemove` props.
 
@@ -153,7 +153,7 @@ The store lives as long as the app, so there is no cleanup: a response always go
 
 ## 9. States of each screen
 Every page checks `state.status` first, and shows `CatalogMessage` if the status is not `success`:
-- loading: a "در حال بارگذاری..." message
+- loading: `CatalogSkeleton`, grey boxes with the same CSS classes and sizes as the real content (categories and carousels on the home page, the grid on the PLP, the product box on the product page), so nothing moves when the data comes (less layout shift, CLS). A hidden "در حال بارگذاری..." text with `role="status"` is for screen readers. The footer categories list has a `min-height`, so the footer does not grow when the categories come.
 - success: the page (hero, categories, carousels, product cards, the PLP grid, or the product page)
 - empty: a message "محصولی یافت نشد."
 - error: a "بارگذاری اطلاعات ممکن نشد." message with the reason, and a "تلاش دوباره" (Retry) button
@@ -186,4 +186,5 @@ Imports only go down: main → App → pages → components → hooks → logic 
 
 ## 12. Known limits
 - After an error the catalog is not loaded again by itself when you go to another page: you have to press Retry (or refresh).
+- The skeleton uses fixed counts (7 categories, 2 home carousels, 6 cards) and the footer list `min-height` fits 7 categories. If the data gets more items, a small layout shift can come back.
 - A few placeholder links (`href="#"`: "تماس با ما" in the menu and the help links in the footer) go to the home page, because of the hash routing.
