@@ -1,5 +1,5 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import type { KeyboardEvent } from "react"
 import { getCardInfo } from "../catalog/cardInfo"
 import { normalizeText, searchProducts } from "../catalog/searchProducts"
@@ -24,11 +24,16 @@ export default function SearchBox() {
 
   const catalog = state.status === "success" ? state.data : null
   const results = catalog === null ? [] : searchProducts(catalog.products, catalog.categories, text)
-  const suggestions = catalog === null ? [] : results.slice(0, SUGGESTION_LIMIT).map((product) => ({
-    product,
-    info: getCardInfo(product, catalog.offeredProducts, catalog.stock),
-  }))
+  const suggestions = catalog === null ? [] : results
+    .map((product) => ({ product, info: getCardInfo(product, catalog.offeredProducts, catalog.stock) }))
+    .sort((a, b) => Number(a.info.inStock === false) - Number(b.info.inStock === false))
+    .slice(0, SUGGESTION_LIMIT)
   const open = catalog !== null && openAt === href && normalizeText(text) !== ""
+
+  useEffect(() => {
+    if (!open || active < 0) return
+    document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" })
+  }, [open, active])
   const optionCount = suggestions.length === 0 ? 0 : suggestions.length + 1
   const liveText = !open ? "" : results.length === 0
     ? "نتیجه‌ای پیدا نشد"
@@ -130,12 +135,14 @@ export default function SearchBox() {
                 id={optionId(index)}
                 role="option"
                 aria-selected={index === active}
-                className="search-option"
+                className={info.inStock === false ? "search-option search-option-out" : "search-option"}
                 onClick={() => openProduct(product)}
               >
                 <span className="search-option-img" aria-hidden="true">{product.emoji}</span>
-                <span className="search-option-name">{product.name}</span>
-                <Price price={product.price} finalPrice={info.finalPrice} />
+                <div className="search-option-text">
+                  <span>{product.name}</span>
+                  <Price price={product.price} finalPrice={info.finalPrice} />
+                </div>
                 {info.inStock === false && <span className="search-option-stock">ناموجود</span>}
               </li>
             ))}

@@ -50,7 +50,7 @@ App (routes only)
 └─ Layout
     ├─ Header
     │   ├─ Announcement
-    │   ├─ SearchBox (the search form and its suggestions list)
+    │   ├─ SearchBox (the search form and its suggestions list; on desktop in the header row, on mobile a full-width row under it)
     │   ├─ ThemeToggle (between the search bar and the cart button)
     │   └─ CategoryNav
     ├─ main
@@ -131,10 +131,12 @@ Why selectors: `useThemeStore()` gives the whole store, so the component renders
 `open` and `left` are local State: only `SaleBox` and `SaleCountdown` use them, so they do not go up. `cartOpen` is local State in `Layout`, because only `Layout`, `Header` and `CartPanel` need it, so it does not need a store. `text`, `active` and `openAt` are local State in `SearchBox`, because no other component needs them.
 
 ### Search suggestions (`SearchBox`)
-- While the user types, `SearchBox` shows up to 5 products from `searchProducts` on the catalog that is already in memory (`useCatalog`, no new fetch, no debounce). Each row shows the emoji, the name, the `Price` and "ناموجود" when the product is out of stock. The last row "دیدن همه نتایج" goes to `/search?q=<text>`. With no match there is one "نتیجه‌ای پیدا نشد" row.
+- While the user types, `SearchBox` shows up to 5 products from `searchProducts` on the catalog that is already in memory (`useCatalog`, no new fetch, no debounce). In-stock products come first and the order stays the same otherwise (a stable sort in `SearchBox`, so `SearchPage` keeps the order of `searchProducts`). Each row shows the emoji on the start side, the name with the `Price` under it (the bold final price, then the crossed-out old price next to it), and "ناموجود" on the end side when the product is out of stock. Out-of-stock rows use the muted text color (not opacity, so the contrast stays AA) and can still be chosen. The last row "دیدن همه نتایج" goes to `/search?q=<text>`. With no match there is one "نتیجه‌ای پیدا نشد" row.
 - The list is open only when the catalog is loaded, the text is not empty and `openAt` is the current address. So a new address (any navigation) closes it without an effect. Submit and choosing a row also close it, even when the address does not change.
 - Keys: Arrow Down / Up move the highlight (it wraps around), Escape closes the list (with `preventDefault`, so the browser does not clear the text), Enter on a highlighted row opens it, and Enter with no highlight submits the form (`/search?q=<text>`). A click on a row opens it; the list stops `mousedown`, so the input does not lose focus before the click. When the focus leaves the form (a click outside or Tab), the list closes.
 - While the catalog is loading or failed, the list does not open, but Enter still goes to `/search`.
+- Sizes: every row is at least 44px high with a thin divider between rows, so all rows have the same height. The list has exactly the width of the search input (`inline-size: 100%` from `inset-inline-start: 0`), so its edges line up with the input on desktop and on mobile. Its height is at most `min(24rem, 50vh)` and it scrolls inside; an effect scrolls the highlighted row into view (`scrollIntoView({ block: "nearest" })`). The list is `position: absolute`, so opening it never moves the page.
+- Mobile (under `48rem`): the header row wraps, and the same `SearchBox` is a full-width row under the logo, the title and the buttons. The input is at least 44px high there. The input font size is `1rem` (16px), so iOS does not zoom in. The search row is in the header from the first paint (it does not wait for data), so it does not cause layout shift. `scroll-padding-block-start` is `9rem` on mobile because the sticky header is taller.
 - Accessibility: the input has `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-autocomplete="list"` and `aria-activedescendant` (the id of the highlighted row). The list is `role="listbox"`, every row is `role="option"` with an id and `aria-selected`. The "no result" row has `aria-disabled="true"` and the arrows skip it. A visually hidden `aria-live="polite"` text says how many results there are. The label "جستجو در محصولات" stays. Hover is CSS only (`:hover`).
 The countdown effect has `[]` deps: it starts a `setInterval` on mount and stops it with `clearInterval` in the cleanup, so after the countdown is hidden (unmount) the interval does not run anymore.
 
