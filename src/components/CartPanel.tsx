@@ -1,11 +1,11 @@
-import { Link } from "@tanstack/react-router"
 import { useRef } from "react"
 import { canAdd } from "../cart/cartItems"
 import { stockLeft } from "../catalog/cardInfo"
-import { cartTotal } from "../checkout/invoice"
+import { invoiceLines, linesSavings, linesTotal } from "../checkout/invoice"
 import { useCartStore } from "../hooks/useCartStore"
 import { useCatalog } from "../hooks/useCatalog"
 import { useFocusTrap } from "../hooks/useFocusTrap"
+import CartFooter from "./CartFooter"
 import CartItemRow from "./CartItemRow"
 
 type CartPanelProps = {
@@ -21,8 +21,10 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
   const panelRef = useRef<HTMLElement>(null)
   useFocusTrap(panelRef, open)
   if (!open) return null
-  const total = state.status === "success" ? cartTotal(items, state.data.offeredProducts) : null
-  const limitOf = (id: number) => state.status === "success" ? stockLeft(state.data.stock, id) : 0
+  const catalog = state.status === "success" ? state.data : null
+  const lines = catalog === null ? null : invoiceLines(items, catalog.offeredProducts)
+  const limitOf = (id: number) => catalog === null ? 0 : stockLeft(catalog.stock, id)
+  const emojiOf = (id: number) => catalog?.products.find((product) => product.id === id)?.emoji ?? ""
   return (
     <>
       <div className="cart-backdrop" onClick={onClose} />
@@ -52,6 +54,8 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
                 <CartItemRow
                   key={item.id}
                   item={item}
+                  emoji={emojiOf(item.id)}
+                  line={lines?.find((line) => line.id === item.id)}
                   canAdd={canAdd(items, item.id, limitOf(item.id))}
                   stockLeft={limitOf(item.id)}
                   onAdd={(cartItem) => add(cartItem, limitOf(cartItem.id))}
@@ -60,12 +64,12 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
               ))}
             </ul>
           )}
-          <p className="cart-total" aria-live="polite" hidden={items.length === 0}>
-            جمع کل : {total === null ? "در حال محاسبه..." : `${total.toLocaleString("fa-IR")} تومان`}
-          </p>
-          {items.length > 0 && (
-            <Link className="add-button cart-checkout" to="/checkout" onClick={onClose}>تسویه‌حساب</Link>
-          )}
+          <CartFooter
+            total={lines === null ? null : linesTotal(lines)}
+            savings={lines === null ? 0 : linesSavings(lines)}
+            hasItems={items.length > 0}
+            onCheckout={onClose}
+          />
         </div>
       </aside>
     </>

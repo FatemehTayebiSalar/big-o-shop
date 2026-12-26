@@ -22,8 +22,8 @@ export function linesTotal(lines: InvoiceLine[]): number {
   return lines.reduce((sum, line) => sum + line.lineTotal, 0)
 }
 
-export function cartTotal(items: CartItem[], offers: Offer[]): number {
-  return linesTotal(invoiceLines(items, offers))
+export function linesSavings(lines: InvoiceLine[]): number {
+  return lines.reduce((sum, line) => sum + (line.unitPrice - line.finalUnitPrice) * line.qty, 0)
 }
 
 export function shippingFee(itemsTotal: number, lineCount: number, shop: Shop): number {
@@ -39,7 +39,7 @@ export function buildInvoice(items: CartItem[], offers: Offer[], shop: Shop): In
   return {
     lines,
     subtotal,
-    discount: subtotal - itemsTotal,
+    discount: linesSavings(lines),
     itemsTotal,
     shipping,
     payable: itemsTotal + shipping,

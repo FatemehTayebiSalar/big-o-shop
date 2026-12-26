@@ -54,6 +54,7 @@ App (routes only)
     │   ├─ Announcement
     │   ├─ SearchBox (the search form and its suggestions list; on desktop in the header row, on mobile a full-width row under it)
     │   ├─ ThemeToggle (between the search bar and the cart button)
+    │   ├─ "تسویه‌حساب" link to `/checkout`, next to the cart button (from `48rem` up, always shown, even with an empty cart; hidden on mobile because the drawer has the same button)
     │   └─ CategoryNav
     ├─ main
     │   └─ Outlet (the current page, see below)
@@ -95,8 +96,8 @@ SearchPage (#/search?q=<text>)
 
 CheckoutPage (#/checkout)
 ├─ DemoNote ("this is a demo shop, nothing is sent or saved")
-├─ InvoiceTable (one row for each cart item, then subtotal, discount, shipping and payable total)
-├─ CheckoutForm (name, mobile, address, "ثبت سفارش")
+├─ InvoiceTable (two columns "کالا" and "جمع": one row for each cart item, then subtotal, discount, shipping and payable total in the tfoot, and SavingsNote under the table)
+├─ CheckoutForm (a card: name and mobile side by side on desktop, address full width, a hint under the mobile, "ثبت سفارش" on the end side)
 ├─ "empty cart" message with a link to the products (instead of the invoice and the form)
 └─ OrderConfirmation (after a valid submit: heading, DemoNote, the name, the fake order number and the InvoiceTable again)
 
@@ -105,7 +106,7 @@ NotFound (any other address)
 ```
 `HomePage`, `PlpPage`, `ProductPage` and `SearchPage` show `CatalogMessage` (loading, empty or error) when the data is not ready. Each page passes a `variant` (`home`, `list` or `product`; `SearchPage` uses `list`), and while loading `CatalogMessage` shows `CatalogSkeleton` with that variant. `HomePage` also shows the static `Hero` and `Ads` while the data is not ready, so they do not move when the data comes.
 Data goes down with props. Events go up with callback props (`onClose`, `onCartClick`, `onRetry`...).
-`Layout`, `Header`, `ProductCard`, `ProductPage`, `CartPanel` and `ThemeToggle` read the stores directly. `CartPanel` reads `add` and `remove` and passes them to `CartItemRow` as `onAdd` and `onRemove` props, with a `canAdd` prop that is `false` when the item is at its stock limit. Under the total, `CartPanel` has a "تسویه‌حساب" link to `/checkout` that also closes the drawer (only when the cart is not empty).
+`Layout`, `Header`, `ProductCard`, `ProductPage`, `CartPanel` and `ThemeToggle` read the stores directly. `CartPanel` reads `add` and `remove` and passes them to `CartItemRow` as `onAdd` and `onRemove` props, with a `canAdd` prop that is `false` when the item is at its stock limit. Each `CartItemRow` gets the product `emoji` (looked up in the catalog by id, empty while the catalog loads) and its `line` from `invoiceLines` (discount percent and final unit price): it shows the emoji in a small soft circle, the name, a discount badge when discounted, the final unit price with the old price crossed out, and the quantity controls. `CartFooter` sticks to the bottom of the drawer (a flex column with `min-block-size: 100%`, `margin-block-start: auto` and `position: sticky`): the total, `SavingsNote` and a full-width "تسویه‌حساب" link to `/checkout` that also closes the drawer. The footer is hidden when the cart is empty.
 
 Cart drawer accessibility: `CartPanel` is `role="dialog"` with `aria-modal="true"` and the name from its title (`aria-labelledby="cart-title"`). `useFocusTrap` moves the focus to the first button when the drawer opens, keeps Tab and Shift+Tab inside it, and gives the focus back to the element that opened it (the cart button) when it closes. Escape closes the drawer. The cart total has `aria-live="polite"`, and `Header` has a visually hidden `aria-live="polite"` text ("۳ کالا در سبد خرید") next to the badge, so screen readers hear the new count.
 
@@ -203,7 +204,7 @@ Every page checks `state.status` first, and shows `CatalogMessage` if the status
 A wrong address (`#/nowhere`) shows `NotFound`.
 
 The cart panel shows a message when the cart is empty. Every product card has a `key`.
-The cart total in the drawer comes from `cartTotal` in `checkout/invoice.ts`, the same function the invoice uses, so it already has the discounts. While the catalog is not loaded (the discounts are not known yet), the drawer shows "در حال محاسبه..." instead of a total.
+The cart total in the drawer comes from `linesTotal(invoiceLines(...))` and the savings from `linesSavings`, the same functions `buildInvoice` uses for `itemsTotal` and `discount`, so the drawer and the invoice always agree. While the catalog is not loaded (the discounts are not known yet), the drawer shows "در حال محاسبه..." instead of a total.
 
 `CheckoutPage` has these states:
 - loading or error of the catalog: `CatalogMessage` (the `product` skeleton while loading, Retry on error).
@@ -212,6 +213,8 @@ The cart total in the drawer comes from `cartTotal` in `checkout/invoice.ts`, th
 - confirmed: after a valid submit, the page keeps the order number, the name and a copy of the invoice in its State, clears the cart (`clear`), and shows `OrderConfirmation`. It scrolls to the top and moves the focus to its heading (`tabIndex={-1}`).
 
 Invoice and shipping (`buildInvoice`): every line has the unit price, the discount percent from `offers.json` (0 if none), the unit price after the discount (`finalPrice`, the same rounding as the cards) and the line total. `subtotal` is the sum before discounts, `discount` is what the customer saves, `itemsTotal` is the sum after discounts, and `payable` is `itemsTotal + shipping`. Shipping is free only when `itemsTotal` is strictly greater than `freeDeliveryOver` from `shop.json` (exactly equal is not free); otherwise it is `deliveryFee` from `shop.json`. An empty cart has no shipping.
+Invoice look: a real `<table>` with a caption and two columns. The first cell of a line stacks the name, a discount badge and "N × final unit price" with the old price crossed out; the second cell is the line total (end-aligned, tabular numbers, no wrapping). The tfoot rows have the same height and a thin divider; free shipping is a green "رایگان"; the payable row is bigger and bold. `SavingsNote` shows "سود شما از این خرید: X تومان" in green only when the discount is above 0 (in the invoice and in the drawer footer). The checkout and the confirmation share one centered container (`max-width: 46rem`), with a bigger title and the demo note under it.
+The mobile field has a hint "مثلاً ۰۹۱۲۳۴۵۶۷۸۹" under it; `aria-describedby` points to the hint, and to the error too when there is one.
 
 Stock limit: a product can never be in the cart more times than its stock. `addToCart(cart, product, limit)` does nothing when `canAdd` is `false`, so an out-of-stock product (limit `0`) cannot be added at all. When the limit is reached, the + buttons of the card and the cart row are disabled, their hidden labels say "همه موجودی این کالا در سبد خرید شما است", and a small gray line (`--color-text-muted`) shows "اتمام موجودی · N عدد", where N is the remaining stock in Persian digits. The product page does not show a disabled button: its action button becomes an active "مشاهده سبد خرید" that opens the cart drawer, with a calm green line (`--color-primary`) under it: "همه موجودی این کالا (N عدد) در سبد شماست". Red (`--color-sale`) is only for "ناموجود" (zero stock).
 The product page action button is as wide as its text on desktop (at least 44px high, with side padding) and full width on mobile (under `48rem`), in all its states. Before the catalog is loaded, the limit in the cart panel is `0`, so its + buttons are disabled.
@@ -225,7 +228,7 @@ Imports only go down: main → App → pages → components → hooks → checko
 - `src/storage/` — data: saves and reads the cart items in localStorage
 - `src/cart/` — logic: pure functions that return a new cart (`addToCart` with a stock limit, `decreaseItem`, `fitCartToStock`), the checks `cartQty` and `canAdd`, and `cartCount`
 - `src/catalog/` — logic: filters products, final price, card info (with `stockLeft`), `carouselProducts`, `findProduct`, `sortProducts` / `toSortOption`, `searchProducts` / `normalizeText` / `toSearchQuery`, and `toLatinDigits` (`digits.ts`, used by the search and the checkout)
-- `src/checkout/` — logic: `invoice.ts` (`invoiceLines`, `linesTotal`, `cartTotal`, `shippingFee`, `buildInvoice`), `validateCheckout.ts` (`validateCheckout`, `normalizeMobile`) and `orderNumber.ts` (`makeOrderNumber`). Pure functions, no React, no storage, no fetch; they use `catalog` (`finalPrice`, `toLatinDigits`) and `types`
+- `src/checkout/` — logic: `invoice.ts` (`invoiceLines`, `linesTotal`, `linesSavings`, `shippingFee`, `buildInvoice`), `validateCheckout.ts` (`validateCheckout`, `normalizeMobile`) and `orderNumber.ts` (`makeOrderNumber`). Pure functions, no React, no storage, no fetch; they use `catalog` (`finalPrice`, `toLatinDigits`) and `types`
 - `src/hooks/` — Zustand stores, `useCatalog` and small DOM hooks: `useCatalog` (load state and retry, from the `useCatalogStore` store in the same file), `useCartStore` and `useThemeStore` (Zustand stores), and `useFocusTrap` (keeps the focus inside the cart drawer). The stores use `storage`, `cart`, and `useCatalog` uses `api`
 - `src/components/` — ui: React components, `Layout` and the small parts
 - `src/components/pages/` — one file for each route: `HomePage`, `PlpPage`, `ProductPage`, `SearchPage`, `CheckoutPage`, `NotFound` (each at most 70 lines)
