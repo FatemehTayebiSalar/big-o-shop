@@ -21,7 +21,7 @@
 - Not now: payments, login, signup, checkout form.
 
 ## 2. Screens and parts
-Announcement · Header (logo, search form, theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Search page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading skeleton · Empty / error messages.
+Announcement · Header (logo, search box with suggestions, theme toggle, cart count) · Navbar (mega-menu, navbar) · Banner (static) · Category list · Product card · Offered carousel (with sale countdown) · Advertise (static) · Product carousel · Product list page (PLP) · Product page · Search page · Not found page · Cart panel (drawer) · Cart item row · Footer · Loading skeleton · Empty / error messages.
 
 ## 3. Routes
 All routes are in `src/App.tsx`. We use TanStack Router with hash history, so the app works on a static host without server settings.
@@ -40,7 +40,7 @@ The active `Link` gets `aria-current="page"` by itself, we use it to style the s
 The old `#slug` anchors do not work with hash routing, so we use `Link` or scroll buttons instead.
 The PLP route has `validateSearch`: it turns `?sort` into `"default"` or `"price"` with `toSortOption` (any other value becomes `"default"`), and `PlpPage` reads it with `useSearch` and orders the cards with the pure function `sortProducts` (cheapest final price first). The sort lives in the URL, so Refresh and Back keep it.
 `ProductPage` reads its param with `useParams({ from: "/product/$productId" })`. The param is text, so `findProduct` turns it into a number and returns `null` if it is not a valid id.
-The search route has `validateSearch` too: it turns `?q` into text with `toSearchQuery` (a number like `?q=123` becomes `"123"`, anything else that is not text becomes `""`). The search form in `Header` stops the normal submit and goes to `/search` with `navigate`, and `SearchPage` reads `q` with `useSearch`. The query lives in the URL, so Refresh and Back keep it.
+The search route has `validateSearch` too: it turns `?q` into text with `toSearchQuery` (a number like `?q=123` becomes `"123"`, anything else that is not text becomes `""`). The search form in `SearchBox` (inside `Header`) stops the normal submit and goes to `/search` with `navigate`, and `SearchPage` reads `q` with `useSearch`. The query lives in the URL, so Refresh and Back keep it.
 `searchProducts` is a pure function. It normalizes the query and the names with `normalizeText` (trim, lowercase, Arabic ي/ك to Persian ی/ک, Persian and Arabic digits to Latin digits, the half-space to a normal space, repeated spaces to one), and splits the texts into words. It keeps a product when every word of the query is the start of a word in the product name (`سیب` finds `سیب قرمز دماوند`), or is a whole word of its category name (`لبنیات` finds every dairy product, but `شیر` does not find the bread of `نان و شیرینی`). An empty query gives an empty list.
 
 ## 4. Component tree
@@ -50,6 +50,7 @@ App (routes only)
 └─ Layout
     ├─ Header
     │   ├─ Announcement
+    │   ├─ SearchBox (the search form and its suggestions list)
     │   ├─ ThemeToggle (between the search bar and the cart button)
     │   └─ CategoryNav
     ├─ main
@@ -115,7 +116,10 @@ Zustand is used for what many components need. The Router keeps the current page
 | `requested` (a load was started) | `useCatalogStore` | `load` sets it to `true`, `retry` sets it back to `false` before it loads again | memory |
 | current page | the Router | `Link`, Back / Forward buttons | URL (hash) |
 | `sort` (PLP order) | the Router (search param) | the links in `SortLinks`, Back / Forward buttons | URL (`?sort=price`) |
-| `q` (search text) | the Router (search param) | the search form in `Header` (`navigate`), Back / Forward buttons | URL (`#/search?q=...`) |
+| `q` (search text) | the Router (search param) | the search form in `SearchBox` (`navigate`), Back / Forward buttons | URL (`#/search?q=...`) |
+| `text` (what is typed) | `SearchBox` | the input (`onChange`) | memory |
+| `active` (highlighted suggestion, `-1` = none) | `SearchBox` | Arrow Up / Down, reset to `-1` when typing or closing | memory |
+| `openAt` (the address where the list was opened) | `SearchBox` | typing or Arrow Down opens it; Escape, blur, submit and choosing a row set it to `null` | memory |
 | `cartOpen` | `Layout` | `Header` opens it, `CartPanel` closes it | memory |
 | `open` (countdown shown) | `SaleBox` | the show/hide button in `SaleBox` | memory |
 | `left` (seconds left) | `SaleCountdown` | the interval in its effect, one less every second | memory (starts again from 10 minutes on every mount) |
@@ -124,7 +128,14 @@ Why Zustand and not Context + reducer: the cart and the theme are used in places
 The catalog is in a store too: `Layout` and the page both need it, and with one store they read the same copy, so the JSON files are fetched only once.
 Why selectors: `useThemeStore()` gives the whole store, so the component renders again for any change in it. `useThemeStore((s) => s.theme)` gives one primitive value, so it renders again only when the theme changes.
 
-`open` and `left` are local State: only `SaleBox` and `SaleCountdown` use them, so they do not go up. `cartOpen` is local State in `Layout`, because only `Layout`, `Header` and `CartPanel` need it, so it does not need a store.
+`open` and `left` are local State: only `SaleBox` and `SaleCountdown` use them, so they do not go up. `cartOpen` is local State in `Layout`, because only `Layout`, `Header` and `CartPanel` need it, so it does not need a store. `text`, `active` and `openAt` are local State in `SearchBox`, because no other component needs them.
+
+### Search suggestions (`SearchBox`)
+- While the user types, `SearchBox` shows up to 5 products from `searchProducts` on the catalog that is already in memory (`useCatalog`, no new fetch, no debounce). Each row shows the emoji, the name, the `Price` and "ناموجود" when the product is out of stock. The last row "دیدن همه نتایج" goes to `/search?q=<text>`. With no match there is one "نتیجه‌ای پیدا نشد" row.
+- The list is open only when the catalog is loaded, the text is not empty and `openAt` is the current address. So a new address (any navigation) closes it without an effect. Submit and choosing a row also close it, even when the address does not change.
+- Keys: Arrow Down / Up move the highlight (it wraps around), Escape closes the list (with `preventDefault`, so the browser does not clear the text), Enter on a highlighted row opens it, and Enter with no highlight submits the form (`/search?q=<text>`). A click on a row opens it; the list stops `mousedown`, so the input does not lose focus before the click. When the focus leaves the form (a click outside or Tab), the list closes.
+- While the catalog is loading or failed, the list does not open, but Enter still goes to `/search`.
+- Accessibility: the input has `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-autocomplete="list"` and `aria-activedescendant` (the id of the highlighted row). The list is `role="listbox"`, every row is `role="option"` with an id and `aria-selected`. The "no result" row has `aria-disabled="true"` and the arrows skip it. A visually hidden `aria-live="polite"` text says how many results there are. The label "جستجو در محصولات" stays. Hover is CSS only (`:hover`).
 The countdown effect has `[]` deps: it starts a `setInterval` on mount and stops it with `clearInterval` in the cleanup, so after the countdown is hidden (unmount) the interval does not run anymore.
 
 These values are **not** State, we calculate them in every render:

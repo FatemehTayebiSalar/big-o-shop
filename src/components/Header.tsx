@@ -5,7 +5,8 @@ import type { Category } from "../types";
 import ThemeToggle from "./ThemeToggle";
 import { useCartStore } from "../hooks/useCartStore";
 import { cartCount } from "../cart/cartTotal";
-import { Link, useNavigate } from "@tanstack/react-router"
+import SearchBox from "./SearchBox";
+import { Link } from "@tanstack/react-router"
 
 type HeaderProps = { 
     categories: Category[]
@@ -13,7 +14,6 @@ type HeaderProps = {
 }
 export default function Header({categories, onCartClick}: HeaderProps) {
     const count = useCartStore((s) => cartCount(s.items))
-    const navigate = useNavigate()
     return (
         <header>
             <Announcement />
@@ -35,23 +35,7 @@ export default function Header({categories, onCartClick}: HeaderProps) {
                     <h1>سوپر مارکت نمونه</h1>
                     <p></p>
                 </div>
-                <form
-                className="search-bar"
-                onSubmit={(event) => {
-                    event.preventDefault()
-                    const text = new FormData(event.currentTarget).get("search")
-                    navigate({ to: "/search", search: { q: typeof text === "string" ? text : "" } })
-                }}
-                >
-                    <label htmlFor="search" className="visually-hidden">جستجو در محصولات</label>
-                    <input
-                    type="search"
-                    id="search"
-                    name="search"
-                    placeholder="جستجوی کالا..."
-                    />
-                    <button type="submit" className="visually-hidden">جستجو</button>
-                </form>
+                <SearchBox />
                 <ThemeToggle />
                 <a className="cart" href="#cart" onClick={(event) => { event.preventDefault(); onCartClick() }}>
                     <span className="visually-hidden">سبد خرید</span>

@@ -1293,3 +1293,77 @@ span.skeleton-text {
   }
 }
 
+.search-bar {
+  position: relative;
+}
+
+.search-suggestions {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline: 0;
+  z-index: 11;
+  display: grid;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 8px 16px rgb(17 24 17 / 0.12);
+}
+
+.search-suggestions[hidden] {
+  display: none;
+}
+
+.search-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.search-option:hover,
+.search-option[aria-selected="true"] {
+  background-color: var(--color-primary-soft);
+}
+
+.search-option-img {
+  font-size: 1.5rem;
+}
+
+.search-option-name {
+  flex-grow: 1;
+}
+
+.search-option .price {
+  gap: 0;
+  align-items: flex-end;
+}
+
+.search-option-stock {
+  color: var(--color-sale);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.search-all {
+  justify-content: center;
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.search-empty {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.search-empty:hover {
+  background-color: transparent;
+}
+
