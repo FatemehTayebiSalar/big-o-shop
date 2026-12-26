@@ -1,3 +1,5 @@
 dist/
 .vercel
 .env*
+node_modules
+.playwright-mcp/

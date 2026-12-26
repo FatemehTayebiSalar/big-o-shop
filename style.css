@@ -29,6 +29,7 @@
 
 
 .app[data-theme="dark"] {
+  color-scheme: dark;
   --color-text: rgb(232 236 230);
   --color-text-muted: rgb(160 168 160);
   --color-primary: rgb(110 180 128);
