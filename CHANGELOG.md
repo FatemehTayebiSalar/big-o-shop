@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.1] - 2026-12-27
+
+### Changed
+- Short pages keep the footer below the first screen to avoid layout shift
+- The live address is now tazechin.vercel.app
+
+### Fixed
+- Out-of-stock cards faded their text and failed contrast (only the image is faded now, the text stays readable)
+- The footer shifted the layout while loading on the checkout, search and product pages
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

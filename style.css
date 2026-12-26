@@ -129,7 +129,10 @@ select {
 }
 
 .app {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  min-block-size: 100svh;
   background-color: var(--color-page-bg);
   color: var(--color-text);
 }
@@ -360,10 +363,13 @@ header {
 }
 
 main {
+  flex: 1 0 auto;
+  min-block-size: calc(100svh - 7.9rem);
   padding-inline: 0.75rem;
   padding-block: 1rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 1.5rem;
 }
 
@@ -925,7 +931,8 @@ html[dir="ltr"] .carousel-arrows svg {
   font-size: 0.75rem;
 }
 
-.out-of-stock {
+.out-of-stock .product-img {
+  filter: grayscale(1);
   opacity: 0.55;
 }
 
@@ -1117,11 +1124,11 @@ footer li {
 }
 
 .footer-loading .address-section {
-  min-block-size: 9rem;
+  min-block-size: 6.34rem;
 }
 
 .footer-loading .info {
-  min-block-size: 5rem;
+  min-block-size: 4.625rem;
 }
 
 .footer-bottom {
@@ -1210,6 +1217,7 @@ footer li {
   }
 
   main {
+    min-block-size: calc(100svh - 8.5rem);
     padding-inline: var(--gutter);
   }
 
