@@ -13,13 +13,18 @@
   --color-on-sale: #FFFFFF;
   --color-accent: #F6DDD8;
   --color-on-accent: #7A2E24;
+  --color-accent-edge: #F6DDD8;
   --color-blossom: #C46A5D;
   --color-primary: #4F6F5A;
   --color-primary-bg: #4F6F5A;
   --color-on-primary: #FFFFFF;
+  --color-banner-bg: #4F6F5A;
+  --color-on-banner: #FFFFFF;
+  --color-banner-edge: #4F6F5A;
   --color-hero-muted: #E9F1EB;
   --color-primary-soft: #E4EDE6;
   --color-offers-band: #FCF1EE;
+  --color-offers-edge: #FCF1EE;
   --color-surface: #FFFFFF;
   --color-page-bg: #FBF8F5;
   --color-border: #E8E0D9;
@@ -53,13 +58,18 @@
   --color-on-sale: #1C110E;
   --color-accent: #5A3631;
   --color-on-accent: #F6D5CE;
+  --color-accent-edge: #E0907F;
   --color-blossom: #E0907F;
   --color-primary: #9CC3A6;
   --color-primary-bg: #9CC3A6;
   --color-on-primary: #13201A;
-  --color-hero-muted: #24382C;
+  --color-banner-bg: #2B4034;
+  --color-on-banner: #E6EDE8;
+  --color-banner-edge: #7FA58A;
+  --color-hero-muted: #C3D3C8;
   --color-primary-soft: #22322A;
-  --color-offers-band: #2A2120;
+  --color-offers-band: #16201A;
+  --color-offers-edge: #664750;
   --color-surface: #19231D;
   --color-page-bg: #111814;
   --color-border: #2F3D34;
@@ -74,12 +84,12 @@
   --color-disabled-text: #A3AEA6;
   --color-overlay: rgb(0 0 0 / 0.6);
   --color-shadow: rgb(0 0 0 / 0.4);
-  --tint-red: #3D2723;
-  --tint-blue: #1F2C3A;
-  --tint-yellow: #36311F;
-  --tint-green: #1F3328;
-  --tint-pink: #3A2629;
-  --tint-purple: #2C273A;
+  --tint-red: #3A2D33;
+  --tint-blue: #1E3330;
+  --tint-yellow: #2F3225;
+  --tint-green: #22342A;
+  --tint-pink: #392D34;
+  --tint-purple: #282F2C;
 }
 
 html {
@@ -128,13 +138,13 @@ header {
 }
 
 .announcement {
-  color: var(--color-on-primary);
+  color: var(--color-on-banner);
   display: flex;
   justify-content: center;
   align-items: center;
   font-size: .75rem;
   gap: 0.4rem;
-  background-color: var(--color-primary-bg);
+  background-color: var(--color-banner-bg);
   padding-block:0.3rem;
 }
 
@@ -349,8 +359,8 @@ main {
 }
 
 .first-banner {
-  color: var(--color-on-primary);
-  background-color: var(--color-primary-bg);
+  color: var(--color-on-banner);
+  background-color: var(--color-banner-bg);
   padding-inline: 1rem;
   padding-block: 1rem;
   line-height: 1.3rem;
@@ -370,6 +380,7 @@ main {
   color: var(--color-on-accent);
   margin-block-start: 0.5rem;
   border: none;
+  box-shadow: inset 0 0 0 1px var(--color-accent-edge);
   border-radius: 50px;
   font-weight: bold;
   padding-inline: 10px;
@@ -407,10 +418,11 @@ main {
   flex-direction: column;
 }
 .second-banner-link a {
-  background-color: var(--color-primary-bg);
-  color: var(--color-on-primary);
+  background-color: var(--color-banner-bg);
+  color: var(--color-on-banner);
   margin-block-start: 0.5rem;
   border: none;
+  box-shadow: inset 0 0 0 1px var(--color-banner-edge);
   border-radius: 50px;
   font-weight: bold;
   padding-inline: 10px;
@@ -669,6 +681,7 @@ html[dir="ltr"] .carousel-arrows svg {
   padding: 0.75rem;
   border-radius: 1rem;
   background-color: var(--color-offers-band);
+  box-shadow: inset 0 0 0 1px var(--color-offers-edge);
 }
 
 .offers-band .carousel-arrows button,

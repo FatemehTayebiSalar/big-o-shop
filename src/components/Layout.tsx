@@ -32,7 +32,7 @@ export default function Layout() {
   useEffect(() => {
     document.title = `${BRAND_NAME} · ${count.toLocaleString("fa-IR")} 🛒`
     const app = document.querySelector(".app")
-    if (app !== null) document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", getComputedStyle(app).getPropertyValue("--color-primary-bg").trim()))
+    if (app !== null) document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", getComputedStyle(app).getPropertyValue("--color-banner-bg").trim()))
   }, [count, theme])
 
   return (
