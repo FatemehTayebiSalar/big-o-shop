@@ -94,14 +94,15 @@ Zustand is used for what many components need. The Router keeps the current page
 |---|---|---|---|---|
 | `useThemeStore` | `src/hooks/useThemeStore.ts` | `theme`, `toggle` | `ThemeToggle` | localStorage (`big-o-theme`), by `persist` |
 | `useCartStore` | `src/hooks/useCartStore.ts` | `items`, `add`, `remove` | `ProductCard`, `ProductPage`, `CartItemRow` | localStorage (`big-o-cart`), by `subscribe` |
+| `useCatalogStore` | `src/hooks/useCatalog.ts` (not exported, read through `useCatalog`) | `state`, `requested`, `load`, `retry` | the effect in `useCatalog` (`load`), the Retry button in `CatalogMessage` (`retry`) | memory |
 
 ### State
 | State | Owner | Who changes it | Where it is stored |
 |---|---|---|---|
 | `items` (cart) | `useCartStore` | `add` (from `ProductCard`, `ProductPage`, and from `CartItemRow` through `CartPanel` props), `remove` (from `CartItemRow` through `CartPanel` props) | localStorage (`storage/`), saved with `subscribe` |
 | `theme` | `useThemeStore` | `toggle` (from `ThemeToggle`) | localStorage (`big-o-theme`), saved by the `persist` middleware |
-| `state` (LoadState) | `useCatalog` hook | the fetch effect, and `retry` (sets `loading`) | memory |
-| `attempt` (load tries) | `useCatalog` hook | `retry`, from the Retry button in `CatalogMessage` | memory |
+| `state` (LoadState) | `useCatalogStore` | `load` (when the response comes), and `retry` (sets `loading`) | memory |
+| `requested` (a load was started) | `useCatalogStore` | `load` sets it to `true`, `retry` sets it back to `false` before it loads again | memory |
 | current page | the Router | `Link`, Back / Forward buttons | URL (hash) |
 | `sort` (PLP order) | the Router (search param) | the links in `SortLinks`, Back / Forward buttons | URL (`?sort=price`) |
 | `cartOpen` | `Layout` | `Header` opens it, `CartPanel` closes it | memory |
@@ -109,6 +110,7 @@ Zustand is used for what many components need. The Router keeps the current page
 | `left` (seconds left) | `SaleCountdown` | the interval in its effect, one less every second | memory (starts again from 10 minutes on every mount) |
 
 Why Zustand and not Context + reducer: the cart and the theme are used in places far from each other (`Header`, `CartPanel`, `ProductCard`, `Layout`). With a Context, every component that reads it renders again when any value in it changes. With Zustand a component uses a selector (`useCartStore((s) => s.items)`) and renders again only when that value changes. Also there is no Provider to write, and the actions (`add`, `remove`, `toggle`) are the same function in every render.
+The catalog is in a store too: `Layout` and the page both need it, and with one store they read the same copy, so the JSON files are fetched only once.
 Why selectors: `useThemeStore()` gives the whole store, so the component renders again for any change in it. `useThemeStore((s) => s.theme)` gives one primitive value, so it renders again only when the theme changes.
 
 `open` and `left` are local State: only `SaleBox` and `SaleCountdown` use them, so they do not go up. `cartOpen` is local State in `Layout`, because only `Layout`, `Header` and `CartPanel` need it, so it does not need a store.
@@ -130,12 +132,12 @@ Also types for the page: CardInfo (offer label, percent, final price and inStock
 
 ## 7. Where does each piece live?
 - Server: Product, Category, Stock, Offer, Shop, Carousel
-- Client state: the `Catalog` and the load status (in `state` of `useCatalog`), the cart items (in `useCartStore`), the theme (in `useThemeStore`) and the cart panel open flag (in `Layout`).
+- Client state: the `Catalog` and the load status (in `state` of `useCatalogStore`, shared by every `useCatalog` call), the cart items (in `useCartStore`), the theme (in `useThemeStore`) and the cart panel open flag (in `Layout`).
 - localStorage: cart items (id, name, price, qty) only (key `big-o-cart`), and the theme (key `big-o-theme`)
 - URL: the current page (`#/`, `#/plp/<id>` or `#/product/<id>`) and the PLP sort (`?sort=price`), so Refresh and Back / Forward work.
 
 ## 8. API (what we fetch, and when)
-All files are fetched together with `Promise.all` when a page loads (the effect in `useCatalog` calls `loadShopState`). The app only reads, it never writes.
+All files are fetched together with `Promise.all` once, when the first component that uses `useCatalog` mounts (its effect calls `load`, and `load` calls `loadShopState`). The app only reads, it never writes.
 The base address comes from `VITE_API_URL` (`/api` in dev, `../../api` in production).
 - `categories.json` → `Category[]`
 - `products.json` → `Product[]`
@@ -145,8 +147,9 @@ The base address comes from `VITE_API_URL` (`/api` in dev, `../../api` in produc
 - `home.json` → the carousels of the home page (`Carousel[]`)
 
 Every file is checked by a guard (`isProduct`, `isShop`, `isCarousel`, ...) before we use it. Bad items in a list are removed (`keepValidData`), and a bad `shop.json`, `stock.json` or `home.json` is an error.
-The effect has a cleanup (`ignore` flag), so an old response never changes the State after the effect is stopped.
-The effect's deps are `[attempt]`. The Retry button calls `retry`, which sets `loading` (in the event, not inside the effect) and adds one to `attempt`, so the effect runs again.
+`load` checks `requested` first and sets it to `true` before the fetch starts. So when `Layout` and the page mount together, or React StrictMode runs the effect two times, only the first call fetches and the others do nothing.
+The Retry button calls `retry`. It works only in the error state: it sets `loading`, sets `requested` back to `false` and calls `load`, so the files are fetched again and every component (the page, the menu and the footer) gets the new result.
+The store lives as long as the app, so there is no cleanup: a response always goes to the one shared `state`.
 
 ## 9. States of each screen
 Every page checks `state.status` first, and shows `CatalogMessage` if the status is not `success`:
@@ -169,7 +172,7 @@ Imports only go down: main → App → pages → components → hooks → logic 
 - `src/storage/` — data: saves and reads the cart items in localStorage
 - `src/cart/` — logic: pure functions that return a new cart (`addToCart`, `decreaseItem`) and `cartCount`
 - `src/catalog/` — logic: filters products, final price, card info, `carouselProducts`, `findProduct` and `sortProducts` / `toSortOption`
-- `src/hooks/` — `useCatalog` (load state and retry), `useCartStore` and `useThemeStore` (Zustand stores). The stores use `storage`, `cart`, and `useCatalog` uses `api`
+- `src/hooks/` — `useCatalog` (load state and retry, from the `useCatalogStore` store in the same file), `useCartStore` and `useThemeStore` (Zustand stores). The stores use `storage`, `cart`, and `useCatalog` uses `api`
 - `src/components/` — ui: React components, `Layout` and the small parts
 - `src/components/pages/` — one file for each route: `HomePage`, `PlpPage`, `ProductPage`, `NotFound` (each at most 70 lines)
 - `src/App.tsx` — only the routes
@@ -182,6 +185,5 @@ Imports only go down: main → App → pages → components → hooks → logic 
 - React escapes the texts by default. We never use `dangerouslySetInnerHTML`.
 
 ## 12. Known limits
-- `Layout` and the page both call `useCatalog`, so the catalog is fetched two times. A later fix: share the data in one place.
-- Retry reloads only the page's copy of the data. If the first load failed, the copy in `Layout` stays in error, so the categories in the menu and the footer stay empty until a full refresh.
+- After an error the catalog is not loaded again by itself when you go to another page: you have to press Retry (or refresh).
 - A few placeholder links (`href="#"`: "تماس با ما" in the menu and the help links in the footer) go to the home page, because of the hash routing.
