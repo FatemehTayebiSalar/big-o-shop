@@ -8,15 +8,17 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 
 ## Folders and import rules
 - `src/types.ts` — only types
+- `src/brand.ts` — front-end constants such as the brand name; imports nothing
 - `src/api/` — the only place that calls fetch
 - `src/storage/` — the only place that reads or writes localStorage
 - `src/cart/` — pure functions for the cart; no React, no localStorage
 - `src/catalog/` — pure functions for products; no React, no fetch
-- `src/hooks/` — Zustand stores and useCatalog
+- `src/checkout/` — pure functions for the invoice, the checkout form check and the order number; no React, no localStorage, no fetch
+- `src/hooks/` — Zustand stores, useCatalog and small DOM hooks
 - `src/components/` — React UI; read the stores directly; never call fetch
 - `src/components/pages/` — one file per route; at most 70 lines each
 - `src/App.tsx` — only the routes
-- Imports only go down: main → App → pages → components → hooks → cart, catalog, api, storage → types
+- Imports only go down: main → App → pages → components → hooks → checkout → cart, catalog, api, storage → types, brand
 
 
 ## Never
@@ -24,4 +26,5 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 - edit files outside shops/big-o; commit node_modules, dist, .env*, .vercel
 - define routes anywhere except App.tsx
 - use dangerouslySetInnerHTML or put secrets in VITE_ variables
+- hard-code a color in a style rule: colors are only tokens from the two token blocks in style.css (`:root` and `.app[data-theme="dark"]`)
 - run git push: tell me the command and I run it myself

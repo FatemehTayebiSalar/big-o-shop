@@ -1,10 +1,13 @@
-import deliveryIcon from '../../assets/icons/delivery-icon.svg';
+import { hasText } from '../catalog/shopInfo';
 
-export default function Announcement() {
+type AnnouncementProps = {
+    notice: string | undefined
+}
+
+export default function Announcement({ notice }: AnnouncementProps) {
     return (
         <div className="announcement">
-            <img src={deliveryIcon} alt=""/>
-            <p>ارسال رایگان برای خریدهای بالای ۵۰۰,۰۰۰ تومان</p>
+            <p>{hasText(notice) ? notice : ""}</p>
         </div>
     )
 }

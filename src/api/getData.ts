@@ -1,5 +1,5 @@
 import { isCategory, isProduct, isOffer, isStock, isCarousel, isRecord } from './guards';
-import { isShop } from './shopGuards';
+import { isShop, isShopSchedule } from './shopGuards';
 
 const API_URL: string = import.meta.env.VITE_API_URL;
 
@@ -60,5 +60,6 @@ export async function getData() {
   if (!isStock(stock)) {
     throw new Error('اطلاعات موجودی معتبر نیست.');
   }
-  return { categories, products, offeredProducts, stock, shop, carousels };
+  const validShop = shop.schedule === undefined ? shop : { ...shop, schedule: keepValidData(shop.schedule, isShopSchedule) };
+  return { categories, products, offeredProducts, stock, shop: validShop, carousels };
 }

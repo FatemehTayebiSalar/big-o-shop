@@ -4,10 +4,14 @@ export function finalPrice(price: number, percent: number): number {
   return Math.round(price - (percent * price) / 100);
 }
 
+export function stockLeft(stock: Stock, productId: number): number {
+  return stock.items[productId] ?? 0;
+}
+
 export function getCardInfo(product: Product, offers: Offer[], stock: Stock): CardInfo {
   const offer = offers.find(offered => offered.productId === product.id);
-  const remaining = stock.items[product.id] ?? 0;
-  const info: CardInfo = { inStock: remaining > 0 };
+  const remaining = stockLeft(stock, product.id);
+  const info: CardInfo = { inStock: remaining > 0, stockLeft: remaining };
 
   if (offer) {
     info.label = offer.label;

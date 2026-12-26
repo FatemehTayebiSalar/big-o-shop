@@ -1,3 +1,4 @@
+import { canAdd } from '../cart/cartItems'
 import { useCartStore } from '../hooks/useCartStore'
 import type { CardInfo, Product } from '../types'
 import Badge from './Badge'
@@ -11,9 +12,10 @@ type ProductCardProps = {
 }
 
 export default function ProductCard({ product, info = {}, anchorId }: ProductCardProps) {
-  const { percent, label, finalPrice, inStock = true } = info
+  const { percent, label, finalPrice, inStock = true, stockLeft = 0 } = info
   const titleId = `product-${product.id}`
   const add = useCartStore((s) => s.add)
+  const capped = useCartStore((s) => inStock && !canAdd(s.items, product.id, stockLeft))
 
   return (
     <li id={anchorId}>
@@ -29,11 +31,12 @@ export default function ProductCard({ product, info = {}, anchorId }: ProductCar
           </Link>
         </h3>
         <p>{product.unit}</p>
+        {capped && <p className="stock-cap">اتمام موجودی · {stockLeft.toLocaleString('fa-IR')} عدد</p>}
         <div className="card-footer">
           <Price price={product.price} finalPrice={finalPrice} />
-          <button type="button" aria-describedby={titleId} disabled={!inStock} onClick={() => add(product)}>
+          <button type="button" aria-describedby={titleId} disabled={!inStock || capped} onClick={() => add(product, stockLeft)}>
             <span aria-hidden="true">+</span>
-            <span className="visually-hidden">افزودن به سبد خرید</span>
+            <span className="visually-hidden">{capped ? "همه موجودی این کالا در سبد خرید شما است" : "افزودن به سبد خرید"}</span>
           </button>
         </div>
       </article>

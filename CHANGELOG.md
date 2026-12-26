@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.1.0] - 2026-12-27
+
+### Added
+- Product search with live suggestions, on desktop and mobile
+- Demo checkout with an itemized invoice and form validation
+- Checkout buttons in the header and the cart drawer
+- Stock cap for cart quantities
+- Accessible cart drawer (focus trap, Esc, aria-modal)
+- Shop data from the API in the header and footer
+- A contact link that scrolls to the footer
+- Self-hosted Vazirmatn font
+- A blush band behind today's offers
+- The product page "مشاهده سبد خرید" button when the stock cap is reached
+
+### Changed
+- New brand "تازه‌چین"
+- Sage and blush theme with a reworked dark theme
+- New basket logo and favicon
+- Cart drawer rows
+- Theme tokens checked for WCAG contrast
+
+### Fixed
+- Cart total now includes discounts
+- Carousel arrows were nearly invisible in the dark theme
+- Product card "+" buttons did not use the page font
+
 ## [1.0.1] - 2026-12-26
 
 ### Added

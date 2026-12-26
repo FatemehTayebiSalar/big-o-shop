@@ -1,10 +1,12 @@
-# big-o
+# تازه‌چین (big-o)
 
 ![CI](https://github.com/FatemehTayebiSalar/big-o-shop/actions/workflows/deploy.yml/badge.svg)
 
 A Persian (right-to-left) grocery shop built with React, TypeScript and Vite.
 
 **Live site:** https://big-o-shop.vercel.app
+
+**Font:** [Vazirmatn](https://github.com/rastikerdar/vazirmatn), self-hosted in `public/fonts/`, under the SIL Open Font License 1.1 (see `public/fonts/OFL.txt`).
 
 <img src="docs/mobile.png" alt="Mobile view of the shop" width="320">
 
@@ -42,7 +44,7 @@ The pipeline publishes the image to GitHub Container Registry on every push to `
 You can run the shop without cloning the code:
 
 ```
-docker run -d -p 8080:80 --name shop ghcr.io/fatemehtayebisalar/big-o-shop:1.0.0
+docker run -d -p 8080:80 --name shop ghcr.io/fatemehtayebisalar/big-o-shop:1.1.0
 ```
 
 Open http://localhost:8080. Stop it with `docker stop shop && docker rm shop`.
