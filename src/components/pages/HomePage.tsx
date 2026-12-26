@@ -36,6 +36,7 @@ export default function HomePage() {
             key={carousel.id}
             sectionId={carousel.id}
             title={carousel.title}
+            highlighted={"source" in carousel}
             products={all.slice(0, HOME_LIMIT)}
             getInfo={(p) => getCardInfo(p, catalog.offeredProducts, catalog.stock)}
             headerExtra={

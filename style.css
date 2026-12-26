@@ -19,6 +19,7 @@
   --color-on-primary: #FFFFFF;
   --color-hero-muted: #E9F1EB;
   --color-primary-soft: #E4EDE6;
+  --color-offers-band: #FCF1EE;
   --color-surface: #FFFFFF;
   --color-page-bg: #FBF8F5;
   --color-border: #E8E0D9;
@@ -58,6 +59,7 @@
   --color-on-primary: #13201A;
   --color-hero-muted: #24382C;
   --color-primary-soft: #22322A;
+  --color-offers-band: #2A2120;
   --color-surface: #19231D;
   --color-page-bg: #111814;
   --color-border: #2F3D34;
@@ -638,6 +640,7 @@ main {
   border-radius: 50%;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
+  color: var(--color-text);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
@@ -651,15 +654,27 @@ main {
   outline-offset: 2px;
 }
 
-.carousel-arrows img {
+.carousel-arrows svg {
   width: 16px;
 }
 
-html[dir="ltr"] .carousel-arrows img {
+html[dir="ltr"] .carousel-arrows svg {
   transform: scaleX(-1);
 }
 
 
+
+.offers-band {
+  margin-block: -0.75rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background-color: var(--color-offers-band);
+}
+
+.offers-band .carousel-arrows button,
+.offers-band .sale-toggle {
+  border-color: var(--color-control-border);
+}
 
 .product-carousel ul{
   list-style: none;
@@ -1590,11 +1605,16 @@ span.skeleton-text {
   .header-checkout {
     display: inline-flex;
     align-items: center;
-    padding-block: 0.4rem;
-    padding-inline: 1rem;
-    font-size: 0.875rem;
+    padding-block: 0;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  .header-checkout,
+  .theme-toggle {
+    block-size: 2rem;
   }
 }
 
