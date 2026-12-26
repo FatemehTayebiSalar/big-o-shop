@@ -12,7 +12,7 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 - `src/storage/` — the only place that reads or writes localStorage
 - `src/cart/` — pure functions for the cart; no React, no localStorage
 - `src/catalog/` — pure functions for products; no React, no fetch
-- `src/hooks/` — Zustand stores and useCatalog
+- `src/hooks/` — Zustand stores, useCatalog and small DOM hooks
 - `src/components/` — React UI; read the stores directly; never call fetch
 - `src/components/pages/` — one file per route; at most 70 lines each
 - `src/App.tsx` — only the routes

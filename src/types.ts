@@ -35,7 +35,7 @@ export type Shop = {
 }
 
 // Display info for a product card: offer label/percent, whether it's in stock, and the price after discount.
-export interface CardInfo extends Partial<Pick<Offer, 'label' | 'percent'>> { inStock?: boolean; finalPrice?: number;}
+export interface CardInfo extends Partial<Pick<Offer, 'label' | 'percent'>> { inStock?: boolean; finalPrice?: number; stockLeft?: number;}
 
 const MESSAGE_TYPES = ['load', 'error'] as const;
 

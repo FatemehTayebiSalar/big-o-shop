@@ -80,7 +80,8 @@ PlpPage (#/plp/$carouselId)
 ProductPage (#/product/$productId)
 ├─ Badge (out of stock or discount)
 ├─ title, unit and Price
-├─ add button (disabled when out of stock)
+├─ action button: "افزودن به سبد خرید", or "ناموجود" (disabled) when out of stock, or "مشاهده سبد خرید" (opens the cart drawer) when all the stock is in the cart
+├─ calm green line "همه موجودی این کالا (N عدد) در سبد شماست" (only when all the stock is in the cart)
 ├─ "محصول پیدا نشد" message (the id is wrong)
 └─ link to home
 
@@ -95,7 +96,9 @@ NotFound (any other address)
 ```
 `HomePage`, `PlpPage`, `ProductPage` and `SearchPage` show `CatalogMessage` (loading, empty or error) when the data is not ready. Each page passes a `variant` (`home`, `list` or `product`; `SearchPage` uses `list`), and while loading `CatalogMessage` shows `CatalogSkeleton` with that variant. `HomePage` also shows the static `Hero` and `Ads` while the data is not ready, so they do not move when the data comes.
 Data goes down with props. Events go up with callback props (`onClose`, `onCartClick`, `onRetry`...).
-`Layout`, `Header`, `ProductCard`, `ProductPage`, `CartPanel` and `ThemeToggle` read the stores directly. `CartPanel` reads `add` and `remove` and passes them to `CartItemRow` as `onAdd` and `onRemove` props.
+`Layout`, `Header`, `ProductCard`, `ProductPage`, `CartPanel` and `ThemeToggle` read the stores directly. `CartPanel` reads `add` and `remove` and passes them to `CartItemRow` as `onAdd` and `onRemove` props, with a `canAdd` prop that is `false` when the item is at its stock limit.
+
+Cart drawer accessibility: `CartPanel` is `role="dialog"` with `aria-modal="true"` and the name from its title (`aria-labelledby="cart-title"`). `useFocusTrap` moves the focus to the first button when the drawer opens, keeps Tab and Shift+Tab inside it, and gives the focus back to the element that opened it (the cart button) when it closes. Escape closes the drawer. The cart total has `aria-live="polite"`, and `Header` has a visually hidden `aria-live="polite"` text ("۳ کالا در سبد خرید") next to the badge, so screen readers hear the new count.
 
 ## 5. State
 Zustand is used for what many components need. The Router keeps the current page. Everything else is local State.
@@ -104,13 +107,14 @@ Zustand is used for what many components need. The Router keeps the current page
 | Store | Defined in | What it holds | Who changes it | Where it is saved |
 |---|---|---|---|---|
 | `useThemeStore` | `src/hooks/useThemeStore.ts` | `theme`, `toggle` | `ThemeToggle` | localStorage (`big-o-theme`), by `persist` |
-| `useCartStore` | `src/hooks/useCartStore.ts` | `items`, `add`, `remove` | `ProductCard`, `ProductPage`, `CartItemRow` | localStorage (`big-o-cart`), by `subscribe` |
+| `useCartStore` | `src/hooks/useCartStore.ts` | `items`, `add(product, limit)`, `remove`, `fitToStock(limitOf)` | `ProductCard`, `ProductPage`, `CartItemRow` (`add`, `remove`), `Layout` (`fitToStock`) | localStorage (`big-o-cart`), by `subscribe` |
+| `useCartPanelStore` | `src/hooks/useCartPanelStore.ts` | `open`, `openPanel`, `closePanel` | `Layout` (passes `openPanel` to `Header` and `closePanel` to `CartPanel`), `ProductPage` ("مشاهده سبد خرید" calls `openPanel`) | memory |
 | `useCatalogStore` | `src/hooks/useCatalog.ts` (not exported, read through `useCatalog`) | `state`, `requested`, `load`, `retry` | the effect in `useCatalog` (`load`), the Retry button in `CatalogMessage` (`retry`) | memory |
 
 ### State
 | State | Owner | Who changes it | Where it is stored |
 |---|---|---|---|
-| `items` (cart) | `useCartStore` | `add` (from `ProductCard`, `ProductPage`, and from `CartItemRow` through `CartPanel` props), `remove` (from `CartItemRow` through `CartPanel` props) | localStorage (`storage/`), saved with `subscribe` |
+| `items` (cart) | `useCartStore` | `add` (from `ProductCard`, `ProductPage`, and from `CartItemRow` through `CartPanel` props), `remove` (from `CartItemRow` through `CartPanel` props), `fitToStock` (from `Layout` when the catalog loads) | localStorage (`storage/`), saved with `subscribe` |
 | `theme` | `useThemeStore` | `toggle` (from `ThemeToggle`) | localStorage (`big-o-theme`), saved by the `persist` middleware |
 | `state` (LoadState) | `useCatalogStore` | `load` (when the response comes), and `retry` (sets `loading`) | memory |
 | `requested` (a load was started) | `useCatalogStore` | `load` sets it to `true`, `retry` sets it back to `false` before it loads again | memory |
@@ -120,7 +124,7 @@ Zustand is used for what many components need. The Router keeps the current page
 | `text` (what is typed) | `SearchBox` | the input (`onChange`) | memory |
 | `active` (highlighted suggestion, `-1` = none) | `SearchBox` | Arrow Up / Down, reset to `-1` when typing or closing | memory |
 | `openAt` (the address where the list was opened) | `SearchBox` | typing or Arrow Down opens it; Escape, blur, submit and choosing a row set it to `null` | memory |
-| `cartOpen` | `Layout` | `Header` opens it, `CartPanel` closes it | memory |
+| `open` (cart drawer) | `useCartPanelStore` | `Header` and the "مشاهده سبد خرید" button of `ProductPage` open it, `CartPanel` closes it | memory |
 | `open` (countdown shown) | `SaleBox` | the show/hide button in `SaleBox` | memory |
 | `left` (seconds left) | `SaleCountdown` | the interval in its effect, one less every second | memory (starts again from 10 minutes on every mount) |
 
@@ -128,7 +132,7 @@ Why Zustand and not Context + reducer: the cart and the theme are used in places
 The catalog is in a store too: `Layout` and the page both need it, and with one store they read the same copy, so the JSON files are fetched only once.
 Why selectors: `useThemeStore()` gives the whole store, so the component renders again for any change in it. `useThemeStore((s) => s.theme)` gives one primitive value, so it renders again only when the theme changes.
 
-`open` and `left` are local State: only `SaleBox` and `SaleCountdown` use them, so they do not go up. `cartOpen` is local State in `Layout`, because only `Layout`, `Header` and `CartPanel` need it, so it does not need a store. `text`, `active` and `openAt` are local State in `SearchBox`, because no other component needs them.
+`open` and `left` are local State: only `SaleBox` and `SaleCountdown` use them, so they do not go up. The open state of the cart drawer is in a small store (`useCartPanelStore`), not in `Layout`: `ProductPage` must open the drawer too, and a page cannot get props from `Layout` through the `Outlet`. `text`, `active` and `openAt` are local State in `SearchBox`, because no other component needs them.
 
 ### Search suggestions (`SearchBox`)
 - While the user types, `SearchBox` shows up to 5 products from `searchProducts` on the catalog that is already in memory (`useCatalog`, no new fetch, no debounce). In-stock products come first and the order stays the same otherwise (a stable sort in `SearchBox`, so `SearchPage` keeps the order of `searchProducts`). Each row shows the emoji on the start side, the name with the `Price` under it (the bold final price, then the crossed-out old price next to it), and "ناموجود" on the end side when the product is out of stock. Out-of-stock rows use the muted text color (not opacity, so the contrast stays AA) and can still be chosen. The last row "دیدن همه نتایج" goes to `/search?q=<text>`. With no match there is one "نتیجه‌ای پیدا نشد" row.
@@ -167,7 +171,7 @@ The base address comes from `VITE_API_URL` (`/api` in dev, `../../api` in produc
 - `products.json` → `Product[]`
 - `offers.json` → `Offer[]`
 - `shop.json` → `Shop`
-- `stock.json` → `Stock`
+- `stock.json` → `Stock` (`items[productId]` is how many are left; `stockLeft(stock, id)` in `catalog/cardInfo.ts` reads it, and `0` means out of stock)
 - `home.json` → the carousels of the home page (`Carousel[]`)
 
 Every file is checked by a guard (`isProduct`, `isShop`, `isCarousel`, ...) before we use it. Bad items in a list are removed (`keepValidData`), and a bad `shop.json`, `stock.json` or `home.json` is an error.
@@ -188,6 +192,10 @@ Every page checks `state.status` first, and shows `CatalogMessage` if the status
 A wrong address (`#/nowhere`) shows `NotFound`.
 
 The cart panel shows a message when the cart is empty. Every product card has a `key`.
+
+Stock limit: a product can never be in the cart more times than its stock. `addToCart(cart, product, limit)` does nothing when `canAdd` is `false`, so an out-of-stock product (limit `0`) cannot be added at all. When the limit is reached, the + buttons of the card and the cart row are disabled, their hidden labels say "همه موجودی این کالا در سبد خرید شما است", and a small gray line (`--color-text-muted`) shows "اتمام موجودی · N عدد", where N is the remaining stock in Persian digits. The product page does not show a disabled button: its action button becomes an active "مشاهده سبد خرید" that opens the cart drawer, with a calm green line (`--color-primary`) under it: "همه موجودی این کالا (N عدد) در سبد شماست". Red (`--color-sale`) is only for "ناموجود" (zero stock).
+The product page action button is as wide as its text on desktop (at least 44px high, with side padding) and full width on mobile (under `48rem`), in all its states. Before the catalog is loaded, the limit in the cart panel is `0`, so its + buttons are disabled.
+A cart saved before can have more than the stock now. When the catalog loads, `Layout` calls `fitToStock`: every quantity is cut down to the stock, and items with no stock are removed. This happens without a message.
 If a carousel has only one product, that card gets only `first-<id>`, not `last-<id>` (the first one wins).
 
 ## 10. Folders
@@ -195,9 +203,9 @@ Imports only go down: main → App → pages → components → hooks → logic 
 - `src/types.ts` — types: the models, imports nothing
 - `src/api/` — data: reads the JSON files (`getData`), turns the result into a LoadState (`loadShopState`) and checks the data with guards (`guards`, `shopGuards`)
 - `src/storage/` — data: saves and reads the cart items in localStorage
-- `src/cart/` — logic: pure functions that return a new cart (`addToCart`, `decreaseItem`) and `cartCount`
-- `src/catalog/` — logic: filters products, final price, card info, `carouselProducts`, `findProduct`, `sortProducts` / `toSortOption` and `searchProducts` / `normalizeText` / `toSearchQuery`
-- `src/hooks/` — `useCatalog` (load state and retry, from the `useCatalogStore` store in the same file), `useCartStore` and `useThemeStore` (Zustand stores). The stores use `storage`, `cart`, and `useCatalog` uses `api`
+- `src/cart/` — logic: pure functions that return a new cart (`addToCart` with a stock limit, `decreaseItem`, `fitCartToStock`), the checks `cartQty` and `canAdd`, and `cartCount`
+- `src/catalog/` — logic: filters products, final price, card info (with `stockLeft`), `carouselProducts`, `findProduct`, `sortProducts` / `toSortOption` and `searchProducts` / `normalizeText` / `toSearchQuery`
+- `src/hooks/` — Zustand stores, `useCatalog` and small DOM hooks: `useCatalog` (load state and retry, from the `useCatalogStore` store in the same file), `useCartStore` and `useThemeStore` (Zustand stores), and `useFocusTrap` (keeps the focus inside the cart drawer). The stores use `storage`, `cart`, and `useCatalog` uses `api`
 - `src/components/` — ui: React components, `Layout` and the small parts
 - `src/components/pages/` — one file for each route: `HomePage`, `PlpPage`, `ProductPage`, `SearchPage`, `NotFound` (each at most 70 lines)
 - `src/App.tsx` — only the routes

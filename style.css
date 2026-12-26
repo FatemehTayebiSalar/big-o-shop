@@ -767,12 +767,15 @@ html[dir="ltr"] .carousel-arrows img {
   }
 
   .product-page-info .add-button {
-    align-self: stretch;
+    align-self: flex-start;
+    min-block-size: 44px;
+    padding-block: 0.5rem;
+    padding-inline: 2rem;
     margin-top: 0.5rem;
   }
 
   .product-page-info .text-link {
-    align-self: center;
+    align-self: flex-start;
     margin-top: 0.75rem;
   }
 }
@@ -1224,6 +1227,29 @@ body:has(.cart-panel) {
 .cart-item-price {
   font-size: 0.75rem;
   color: var(--color-text-muted);
+}
+
+.stock-cap,
+.product-card .stock-cap {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.stock-note,
+.product-page-info .stock-note {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+}
+
+.cart-item-cap {
+  grid-column: 1 / -1;
+}
+
+.cart-stepper button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 .cart-stepper {

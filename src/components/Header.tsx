@@ -42,6 +42,7 @@ export default function Header({categories, onCartClick}: HeaderProps) {
                     <img src={cartIcon} alt=""/>
                     <span className="product-counter">{count.toLocaleString("fa-IR")}</span>
                 </a>
+                <span className="visually-hidden" aria-live="polite">{count.toLocaleString("fa-IR")} کالا در سبد خرید</span>
                 <label htmlFor="hamburger-menu" className="menu-button">
                     <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
