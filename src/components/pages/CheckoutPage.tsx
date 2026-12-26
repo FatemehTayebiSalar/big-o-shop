@@ -26,9 +26,6 @@ export default function CheckoutPage() {
   if (order !== null) {
     return <OrderConfirmation orderNumber={order.orderNumber} name={order.name} invoice={order.invoice} />
   }
-  if (state.status !== "success") {
-    return <CatalogMessage state={state} variant="product" onRetry={retry} />
-  }
   if (items.length === 0) {
     return (
       <div className="msg load-msg">
@@ -36,6 +33,9 @@ export default function CheckoutPage() {
         <Link className="text-link" to="/">دیدن محصولات</Link>
       </div>
     )
+  }
+  if (state.status !== "success") {
+    return <CatalogMessage state={state} variant="product" onRetry={retry} />
   }
   const invoice = buildInvoice(items, state.data.offeredProducts, state.data.shop)
 
