@@ -26,4 +26,5 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 - edit files outside shops/big-o; commit node_modules, dist, .env*, .vercel
 - define routes anywhere except App.tsx
 - use dangerouslySetInnerHTML or put secrets in VITE_ variables
+- hard-code a color in a style rule: colors are only tokens from the two token blocks in style.css (`:root` and `.app[data-theme="dark"]`)
 - run git push: tell me the command and I run it myself

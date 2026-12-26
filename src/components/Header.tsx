@@ -29,9 +29,21 @@ export default function Header({categories, shop, onCartClick}: HeaderProps) {
                 <Link to="/" className="logo">
                     <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-labelledby="logo-title">
                         <title id="logo-title">{BRAND_NAME}</title>
-                        <polygon points="8,16 32,16 29,33 11,33" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
-                        <polyline points="14,16 17,8 23,8 26,16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                        <circle cx="20" cy="25" r="4" fill="currentColor" />
+                        <path d="M8.5 19 C8.5 4 31.5 4 31.5 19" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                        <path d="M16 18 C11 13 12 5 21 3 C22 11 20 15 16 18 Z" fill="currentColor" />
+                        <path d="M23 18 L25 13" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                        <g className="logo-blossom">
+                            <circle cx="27" cy="7.6" r="2.6" />
+                            <circle cx="30.2" cy="9.9" r="2.6" />
+                            <circle cx="29" cy="13.6" r="2.6" />
+                            <circle cx="25" cy="13.6" r="2.6" />
+                            <circle cx="23.8" cy="9.9" r="2.6" />
+                        </g>
+                        <circle className="logo-cut" cx="27" cy="10.8" r="1.6" />
+                        <rect x="4" y="18" width="32" height="5" rx="2.5" fill="currentColor" />
+                        <path d="M7 22 H33 L30.4 33.4 Q30 36 27.5 36 H12.5 Q10 36 9.6 33.4 Z" fill="currentColor" />
+                        <rect className="logo-cut" x="10.5" y="25.5" width="19" height="2.4" rx="1.2" />
+                        <rect className="logo-cut" x="12" y="30.5" width="16" height="2.4" rx="1.2" />
                     </svg>
                 </Link>
                 <div className="title">

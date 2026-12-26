@@ -52,7 +52,7 @@ App (routes only)
 └─ Layout
     ├─ Header
     │   ├─ Announcement (`notice`)
-    │   ├─ logo and brand title (`BRAND_NAME` from `src/brand.ts`, and the `slogan` from `shop.json` under it)
+    │   ├─ logo (an inline 40×40 SVG basket with a leaf and a blossom, see §13) and brand title (`BRAND_NAME` from `src/brand.ts`, and the `slogan` from `shop.json` under it)
     │   ├─ SearchBox (the search form and its suggestions list; on desktop in the header row, on mobile a full-width row under it)
     │   ├─ ThemeToggle (between the search bar and the cart button)
     │   ├─ "تسویه‌حساب" link to `/checkout`, next to the cart button (from `48rem` up, always shown, even with an empty cart; hidden on mobile because the drawer has the same button)
@@ -253,3 +253,32 @@ Imports only go down: main → App → pages → components → hooks → checko
 - The skeleton uses fixed counts (7 categories, 2 home carousels, 6 cards) and the footer list `min-height` fits 7 categories. If the data gets more items, a small layout shift can come back.
 - The help items in the footer are plain text for now; they have no pages yet.
 - If a shop text field is missing after loading, its reserved space is removed, so the footer can get a little shorter at that moment.
+
+## 13. Colors and logo
+Theme "sage and blush". Every color is a token in one of two blocks in `style.css`: `:root` (light) and `.app[data-theme="dark"]` (dark). Style rules never hard-code a color (also a rule in AGENTS.md). The dark theme is not an inverted light theme: it uses a lighter sage with dark text on it, green-black surfaces and a toned-down blush.
+
+| token | light | dark | used for |
+|---|---|---|---|
+| `--color-primary` / `--color-primary-bg` | `#4F6F5A` | `#9CC3A6` | links, active nav, buttons, the announcement bar, the hero, the logo |
+| `--color-on-primary` | `#FFFFFF` | `#13201A` | text on primary buttons and bars |
+| `--color-primary-soft` | `#E4EDE6` | `#22322A` | soft surfaces, the demo note, the selected suggestion, the payable row |
+| `--color-hero-muted` | `#E9F1EB` | `#24382C` | the hero paragraph |
+| `--color-accent` / `--color-on-accent` | `#F6DDD8` / `#7A2E24` | `#5A3631` / `#F6D5CE` | small accents only: the cart count, the selected sort chip, the hero pill |
+| `--color-blossom` | `#C46A5D` | `#E0907F` | the logo blossom and the border of blush accents |
+| `--color-page-bg` / `--color-surface` | `#FBF8F5` / `#FFFFFF` | `#111814` / `#19231D` | page and cards |
+| `--color-text` / `--color-text-muted` | `#1F2A24` / `#5E6B63` | `#E6EDE8` / `#A5B2A9` | text |
+| `--color-border` / `--color-control-border` | `#E8E0D9` / `#76837A` | `#2F3D34` / `#6E7F73` | dividers / borders of small buttons (3:1) |
+| `--color-sale` / `--color-on-sale` | `#B0391F` / `#FFFFFF` | `#F08C76` / `#1C110E` | only discounts, errors and "ناموجود" |
+| `--color-footer-bg`, `-heading`, `--color-text-footer`, `--color-footer-link`, `-border` | deep sage `#24352B` | `#0B110D` | the footer |
+| `--color-inverse-bg` / `--color-inverse-text` | dark / white | light / dark | the skip link and the "ناموجود" badge |
+| `--color-disabled-bg` / `--color-disabled-text` | `#D8D4CF` / `#4A524D` | `#2E3A32` / `#A3AEA6` | disabled buttons |
+| `--color-overlay`, `--color-shadow` | | | the drawer backdrop and the shadows |
+| `--tint-*` | light warm tints | deep tints | category tiles, emoji backgrounds, ads, banners |
+
+Restraint: sage is the main color; blush is only for small accents and never paints big areas. The cart count is blush with dark blush text and a 1px `--color-blossom` border, because the blush fill alone is under 3:1 against the cart button.
+
+Contrast: a throwaway Node script (outside the project) reads both token blocks and checks every text/background pair the UI uses, in both themes: normal text at least 4.5:1, large text, borders and focus rings at least 3:1. All 36 required pairs pass. The lowest are muted text on the soft sage (4.67 light), primary on the soft sage (4.68 light), the sale red on its tint (4.86 light) and the hero paragraph (4.86 light); the blossom is 3.77 on the surface and 3.57 on the page in light (6.51 and 7.27 in dark), and 3.15 against the cart button as the badge border. Out-of-stock cards still use `opacity: 0.55`, so their text is lighter than these numbers.
+
+Logo: an original inline SVG in `Header` (40×40, the same size as before, so the header height does not change): a basket with a handle and two weave bands, a leaf and a five-petal blossom. The basket, the handle and the leaf use `currentColor` (`.logo` is `--color-primary`), the blossom uses `.logo-blossom` (`--color-blossom`) and the cut-outs use `.logo-cut` (`--color-surface`), so it follows the theme. The SVG keeps `role="img"` and its `<title>` with `BRAND_NAME`.
+Favicon (`public/favicon.svg`): a simpler version with fixed colors: a white leaf and a blush blossom on a rounded sage square.
+`theme-color`: `index.html` has two metas (`prefers-color-scheme` light `#4F6F5A`, dark `#9CC3A6`) for the first paint, and the `document.title` effect in `Layout` sets both to the current `--color-primary-bg` when the theme toggle changes, so the browser bar matches the announcement bar.
