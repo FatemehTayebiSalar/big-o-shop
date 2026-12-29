@@ -743,13 +743,20 @@ html[dir="ltr"] .carousel-arrows svg {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-block: 0.5rem 1rem;
+  container-type: inline-size;
+}
+
+.offers-band ul {
+  margin-inline: calc(1px - 0.75rem);
+  padding-inline: calc(0.75rem - 1px);
+  scroll-padding-inline: calc(0.75rem - 1px);
 }
 
 .product-carousel ul li {
   flex-shrink: 0;
   width: 11rem;
+  width: round(down, min(11rem, (100cqi - tan(atan2(round(down, 100cqi + 1rem, 12rem), 12rem)) * 1rem) / (tan(atan2(round(down, 100cqi + 1rem, 12rem), 12rem)) + 0.3)), 1px);
   scroll-snap-align: start;
-  
 }
 
 .msg {
@@ -1251,6 +1258,7 @@ footer li {
 
   .product-carousel ul li {
     width: 13.5rem;
+    width: round(down, min(13.5rem, (100cqi - tan(atan2(round(down, 100cqi + 1rem, 14.5rem), 14.5rem)) * 1rem) / (tan(atan2(round(down, 100cqi + 1rem, 14.5rem), 14.5rem)) + 0.3)), 1px);
   }
 
   .ads {
