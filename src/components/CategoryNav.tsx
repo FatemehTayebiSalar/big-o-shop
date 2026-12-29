@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { closeMobileMenu } from "../hooks/mobileMenu"
 import type { Category } from "../types"
 
 type CategoryNavProps = {
@@ -8,8 +9,7 @@ type CategoryNavProps = {
 function goToContact() {
   const footer = document.getElementById("contact")
   if (footer === null) return
-  const menu = document.getElementById("hamburger-menu")
-  if (menu instanceof HTMLInputElement) menu.checked = false
+  closeMobileMenu()
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   footer.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
   footer.focus({ preventScroll: true })
@@ -17,7 +17,7 @@ function goToContact() {
 
 export default function CategoryNav({ categories }: CategoryNavProps) {
   return (
-    <nav className="navbar" aria-label="منوی اصلی">
+    <nav className="navbar" aria-label="منوی اصلی" onClick={closeMobileMenu}>
       <ul>
         <li className="all-categories">
           <Link to="/">همه دسته‌ها</Link>

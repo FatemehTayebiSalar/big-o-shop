@@ -14,7 +14,7 @@ Persian RTL grocery shop, React + TypeScript + Vite (Gang of Forty, shops/big-o)
 - `src/cart/` — pure functions for the cart; no React, no localStorage
 - `src/catalog/` — pure functions for products; no React, no fetch
 - `src/checkout/` — pure functions for the invoice, the checkout form check and the order number; no React, no localStorage, no fetch
-- `src/hooks/` — Zustand stores, useCatalog and small DOM hooks
+- `src/hooks/` — Zustand stores, useCatalog and small DOM hooks and helpers (such as `closeMobileMenu`)
 - `src/components/` — React UI; read the stores directly; never call fetch
 - `src/components/pages/` — one file per route; at most 70 lines each
 - `src/App.tsx` — only the routes

@@ -6,6 +6,7 @@ import { stockLeft } from "../catalog/cardInfo"
 import { useCartPanelStore } from "../hooks/useCartPanelStore"
 import { useCartStore } from "../hooks/useCartStore"
 import { useCatalog } from "../hooks/useCatalog"
+import { closeMobileMenu } from "../hooks/mobileMenu"
 import { useThemeStore } from "../hooks/useThemeStore"
 import CartPanel from "./CartPanel"
 import Footer from "./Footer"
@@ -25,6 +26,10 @@ export default function Layout() {
     const stock = state.data.stock
     fitToStock((id) => stockLeft(stock, id))
   }, [state, fitToStock])
+
+  useEffect(() => {
+    if (cartOpen) closeMobileMenu()
+  }, [cartOpen])
 
   const categories = state.status === "success" ? state.data.categories : []
   const shop = state.status === "success" ? state.data.shop : null
