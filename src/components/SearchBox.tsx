@@ -4,6 +4,7 @@ import type { KeyboardEvent } from "react"
 import { getCardInfo } from "../catalog/cardInfo"
 import { normalizeText, searchProducts } from "../catalog/searchProducts"
 import { useCatalog } from "../hooks/useCatalog"
+import { closeMobileMenu } from "../hooks/mobileMenu"
 import type { Product } from "../types"
 import Price from "./Price"
 
@@ -112,6 +113,7 @@ export default function SearchBox() {
           setOpenAt(href)
         }}
         onKeyDown={handleKeyDown}
+        onFocus={closeMobileMenu}
       />
       <button type="submit" className="visually-hidden">جستجو</button>
       <p className="visually-hidden" aria-live="polite">{liveText}</p>

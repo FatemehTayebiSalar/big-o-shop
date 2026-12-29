@@ -117,6 +117,7 @@ html {
 
 body {
   margin: 0px;
+  overflow-wrap: break-word;
   font-family: var(--font-family);
   line-height: var(--line-height-compact);
 }
@@ -129,6 +130,7 @@ select {
 }
 
 .app {
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -207,14 +209,20 @@ header {
 }
 
 .title {
-  flex-grow: 1;
+  flex: 1 1 auto;
+  min-inline-size: 0;
   margin: 0;
+}
+.title h1,
+.title p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .title h1 {
   font-size: 1rem;
   font-weight: bold;
   margin: 0;
-  
 }
 .title p {
   color: var(--color-text-muted);
@@ -226,14 +234,15 @@ header {
 
 .cart {
   background-color: var(--tint-green);
-  padding-inline: 0.5rem;
-  border-radius: 1rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50px;
   text-decoration: none;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 0.5rem;
-  min-height: 24px;
+  block-size: 2rem;
 }
 
 .product-counter {
@@ -300,24 +309,28 @@ header {
 
 .visually-hidden {
   position: absolute;
-  opacity: 0;
-  pointer-events: none;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
   overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .menu-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex-shrink: 0;
   color: var(--color-text);
   cursor: pointer;
-  border: 0.5px solid var(--color-text-muted);
-  border-radius: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 50px;
 }
 
 .search-bar {
@@ -357,8 +370,18 @@ header {
     flex-basis: 100%;
   }
 
+  .title {
+    flex-basis: 0;
+  }
+
   .search-bar input {
     min-block-size: 44px;
+  }
+}
+
+@media (max-width: 22.99rem) {
+  .header-row {
+    column-gap: 0.25rem;
   }
 }
 
@@ -652,8 +675,8 @@ main {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  min-block-size: 2rem;
-  padding: 0.25rem 0.75rem;
+  block-size: 2rem;
+  padding: 0 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 50px;
   background-color: var(--color-surface);
@@ -736,13 +759,20 @@ html[dir="ltr"] .carousel-arrows svg {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-block: 0.5rem 1rem;
+  container-type: inline-size;
+}
+
+.offers-band ul {
+  margin-inline: calc(1px - 0.75rem);
+  padding-inline: calc(0.75rem - 1px);
+  scroll-padding-inline: calc(0.75rem - 1px);
 }
 
 .product-carousel ul li {
   flex-shrink: 0;
   width: 11rem;
+  width: round(down, min(11rem, (100cqi - tan(atan2(round(down, 100cqi + 1rem, 12rem), 12rem)) * 1rem) / (tan(atan2(round(down, 100cqi + 1rem, 12rem), 12rem)) + 0.3)), 1px);
   scroll-snap-align: start;
-  
 }
 
 .msg {
@@ -1244,6 +1274,7 @@ footer li {
 
   .product-carousel ul li {
     width: 13.5rem;
+    width: round(down, min(13.5rem, (100cqi - tan(atan2(round(down, 100cqi + 1rem, 14.5rem), 14.5rem)) * 1rem) / (tan(atan2(round(down, 100cqi + 1rem, 14.5rem), 14.5rem)) + 0.3)), 1px);
   }
 
   .ads {
