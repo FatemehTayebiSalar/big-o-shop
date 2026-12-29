@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.2] - 2026-12-29
+
+### Changed
+- The hamburger, theme toggle and cart buttons in the header share the same 2rem height and pill shape, and the header stays on two rows at every phone width
+
+### Fixed
+- Horizontal scroll on mobile caused by the hidden search submit button (6px overflow on every page)
+- The mobile menu stayed open after navigating to another page or opening the cart (it now closes on every route change)
+- Product carousels, including the offers band, now always show at least 30% of the next card so they look scrollable
+
 ## [1.1.1] - 2026-12-27
 
 ### Changed
