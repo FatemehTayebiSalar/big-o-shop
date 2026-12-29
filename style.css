@@ -209,14 +209,20 @@ header {
 }
 
 .title {
-  flex-grow: 1;
+  flex: 1 1 auto;
+  min-inline-size: 0;
   margin: 0;
+}
+.title h1,
+.title p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .title h1 {
   font-size: 1rem;
   font-weight: bold;
   margin: 0;
-  
 }
 .title p {
   color: var(--color-text-muted);
@@ -364,8 +370,18 @@ header {
     flex-basis: 100%;
   }
 
+  .title {
+    flex-basis: 0;
+  }
+
   .search-bar input {
     min-block-size: 44px;
+  }
+}
+
+@media (max-width: 22.99rem) {
+  .header-row {
+    column-gap: 0.25rem;
   }
 }
 
