@@ -17,24 +17,24 @@ function goToContact() {
 
 export default function CategoryNav({ categories }: CategoryNavProps) {
   return (
-    <nav className="navbar" aria-label="منوی اصلی" onClick={closeMobileMenu}>
+    <nav className="navbar" aria-label="منوی اصلی">
       <ul>
         <li className="all-categories">
-          <Link to="/">همه دسته‌ها</Link>
+          <Link onClick={closeMobileMenu} to="/">همه دسته‌ها</Link>
           <ul className="mega-menu">
             {categories.map((category) => (
               <li key={category.id}>
-                <Link to="/plp/$carouselId" params={{ carouselId: category.slug }}>
+                <Link onClick={closeMobileMenu} to="/plp/$carouselId" params={{ carouselId: category.slug }}>
                   {category.name}
                 </Link>
               </li>
             ))}
           </ul>
         </li>
-        <li><Link to="/plp/$carouselId" params={{ carouselId: "offers" }}>پیشنهاد ویژه</Link></li>
-        <li><Link to="/plp/$carouselId" params={{ carouselId: "fruits" }}>میوه و سبزی</Link></li>
-        <li><Link to="/plp/$carouselId" params={{ carouselId: "dairy" }}>لبنیات</Link></li>
-        <li><Link to="/plp/$carouselId" params={{ carouselId: "bakery" }}>نان تازه</Link></li>
+        <li><Link onClick={closeMobileMenu} to="/plp/$carouselId" params={{ carouselId: "offers" }}>پیشنهاد ویژه</Link></li>
+        <li><Link onClick={closeMobileMenu} to="/plp/$carouselId" params={{ carouselId: "fruits" }}>میوه و سبزی</Link></li>
+        <li><Link onClick={closeMobileMenu} to="/plp/$carouselId" params={{ carouselId: "dairy" }}>لبنیات</Link></li>
+        <li><Link onClick={closeMobileMenu} to="/plp/$carouselId" params={{ carouselId: "bakery" }}>نان تازه</Link></li>
         <li>
           <button type="button" className="nav-button" onClick={goToContact}>تماس با ما</button>
         </li>
